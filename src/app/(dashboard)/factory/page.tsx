@@ -56,6 +56,8 @@ import {
   ShoppingCart,
   Store,
   Trash2,
+  Timer,
+  TimerOff,
 } from 'lucide-react';
 import { dataApi } from '@/lib/data';
 import type { Sweet, PurchaseOrder, Sale, User, Kiosk } from '@/lib/types';
@@ -75,7 +77,7 @@ export default function FactoryDashboard() {
   const [sweets, setSweets] = useState<Sweet[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
-  const [kiosks, setKiosks] = useState<User[]>([]);
+  const [kiosks, setKiosks] = useState<Kiosk[]>([]);
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [isEditOrderDialogOpen, setEditOrderDialogOpen] = useState(false);
@@ -89,7 +91,7 @@ export default function FactoryDashboard() {
       dataApi.getSweets(),
       dataApi.getPurchaseOrders(),
       dataApi.getSales(),
-      dataApi.getKiosks(),
+      dataApi.getAllKioskData(),
     ]);
     setSweets(sweetsData);
     setPurchaseOrders(poData.sort((a,b) => (new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())).sort((a,b) => (a.status === 'requested' ? -1 : 1)));
@@ -193,6 +195,7 @@ export default function FactoryDashboard() {
     });
     return revenues;
   }, [sales]);
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -386,6 +389,80 @@ export default function FactoryDashboard() {
           </CardContent>
         </Card>
       </div>
+
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+            <CardHeader>
+              <CardTitle>Combined Inventory Insights</CardTitle>
+            </CardHeader>
+            <CardContent className="max-h-[300px] overflow-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Sweet</TableHead>
+                    <TableHead className="text-right">Total Stock</TableHead>
+                    <TableHead className="text-right">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sweets.map((sweet) => (
+                    <TableRow key={sweet.id}>
+                      <TableCell>{sweet.name}</TableCell>
+                      <TableCell className="text-right">{sweet.quantity}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant={sweet.quantity > 50 ? "secondary" : sweet.quantity > 10 ? 'default' : 'destructive'}>
+                          {sweet.quantity > 100 ? "Overstocked" : sweet.quantity > 10 ? "Healthy" : "Low Stock"}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle>Kiosk Reports</CardTitle>
+            <CardDescription>Performance and timing for each kiosk.</CardDescription>
+          </CardHeader>
+          <CardContent className="max-h-[300px] overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kiosk</TableHead>
+                  <TableHead>Revenue</TableHead>
+                  <TableHead>Opened</TableHead>
+                  <TableHead>Closed</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {kiosks.map((kiosk) => (
+                  <TableRow key={kiosk.id}>
+                    <TableCell className="font-medium">{kiosk.name}</TableCell>
+                    <TableCell>₹{(kioskRevenues.get(kiosk.id) || 0).toLocaleString()}</TableCell>
+                    <TableCell>
+                      {kiosk.openingTime ? (
+                        <div className="flex items-center gap-2">
+                           <Timer className="h-4 w-4 text-green-500" />
+                           {format(new Date(kiosk.openingTime), 'p')}
+                        </div>
+                      ) : '-'}
+                    </TableCell>
+                     <TableCell>
+                      {kiosk.closingTime ? (
+                        <div className="flex items-center gap-2">
+                           <TimerOff className="h-4 w-4 text-red-500" />
+                           {format(new Date(kiosk.closingTime), 'p')}
+                        </div>
+                      ) : '-'}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+       </div>
 
        <Dialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>

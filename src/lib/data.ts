@@ -71,6 +71,9 @@ export const dataApi = {
       const data = kioskData.find(k => k.id === kioskId);
       return Promise.resolve(data ? JSON.parse(JSON.stringify(data)) : undefined);
   },
+  getAllKioskData: async (): Promise<Kiosk[]> => {
+      return Promise.resolve(JSON.parse(JSON.stringify(kioskData)));
+  },
   updateKioskTimings: async (kioskId: string, type: 'open' | 'close', time: string, photoUrl: string): Promise<Kiosk | undefined> => {
     const kiosk = kioskData.find(k => k.id === kioskId);
     if (kiosk) {
