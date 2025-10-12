@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -31,7 +30,15 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
+  DialogDescription,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -48,9 +55,10 @@ import {
   IndianRupee,
   ShoppingCart,
   Store,
+  Trash2,
 } from 'lucide-react';
 import { dataApi } from '@/lib/data';
-import type { Sweet, PurchaseOrder, Sale, User } from '@/lib/types';
+import type { Sweet, PurchaseOrder, Sale, User, Kiosk } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -70,7 +78,9 @@ export default function FactoryDashboard() {
   const [kiosks, setKiosks] = useState<User[]>([]);
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const [isEditOrderDialogOpen, setEditOrderDialogOpen] = useState(false);
   const [selectedSweet, setSelectedSweet] = useState<Sweet | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<PurchaseOrder | null>(null);
   const [newSweet, setNewSweet] = useState({ name: '', price: 0, quantity: 0 });
   const { toast } = useToast();
 
@@ -122,6 +132,47 @@ export default function FactoryDashboard() {
         setNewSweet({ name: '', price: 0, quantity: 0 });
     } else {
         toast({ variant: 'destructive', title: 'Error', description: 'Please fill all fields correctly.'})
+    }
+  }
+
+  const handleEditOrder = (order: PurchaseOrder) => {
+    setSelectedOrder(JSON.parse(JSON.stringify(order))); // Deep copy to avoid direct state mutation
+    setEditOrderDialogOpen(true);
+  };
+  
+  const handleSaveOrder = async () => {
+      if (selectedOrder) {
+          await dataApi.updatePurchaseOrder(selectedOrder);
+          toast({ title: 'Success', description: `Purchase order ${selectedOrder.id} has been updated.`});
+          setEditOrderDialogOpen(false);
+          setSelectedOrder(null);
+      }
+  };
+  
+  const handleOrderItemChange = (index: number, field: 'quantity', value: number) => {
+      if (selectedOrder) {
+          const updatedItems = [...selectedOrder.items];
+          updatedItems[index] = { ...updatedItems[index], [field]: value };
+          setSelectedOrder({ ...selectedOrder, items: updatedItems });
+      }
+  };
+
+  const handleRemoveOrderItem = (index: number) => {
+    if(selectedOrder) {
+        const updatedItems = selectedOrder.items.filter((_, i) => i !== index);
+        setSelectedOrder({...selectedOrder, items: updatedItems});
+    }
+  }
+
+  const handleAddOrderItem = () => {
+    if(selectedOrder) {
+        const firstAvailableSweet = sweets.find(s => !selectedOrder.items.some(i => i.sweetId === s.id));
+        if(firstAvailableSweet) {
+             const newItem = { sweetId: firstAvailableSweet.id, name: firstAvailableSweet.name, quantity: 10 };
+             setSelectedOrder({...selectedOrder, items: [...selectedOrder.items, newItem]});
+        } else {
+            toast({variant: 'destructive', title: 'No more sweets to add', description: 'All available sweets are already in the order.'})
+        }
     }
   }
 
@@ -254,6 +305,7 @@ export default function FactoryDashboard() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEditOrder(order)}>Edit Order</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'preparing')}>Mark as Preparing</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'out_for_delivery')}>Mark as Out for Delivery</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'delivered')}>Mark as Delivered</DropdownMenuItem>
@@ -360,7 +412,45 @@ export default function FactoryDashboard() {
                 <Button onClick={handleSaveSweet}>Save Changes</Button>
             </DialogFooter>
         </DialogContent>
-    </Dialog>
+       </Dialog>
+       
+       <Dialog open={isEditOrderDialogOpen} onOpenChange={setEditOrderDialogOpen}>
+            <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                    <DialogTitle>Edit Purchase Order</DialogTitle>
+                    <DialogDescription>
+                        Editing order ID: {selectedOrder?.id}
+                    </DialogDescription>
+                </DialogHeader>
+                {selectedOrder && (
+                    <div className="grid gap-4 py-4">
+                        <div className="space-y-2">
+                            {selectedOrder.items.map((item, index) => (
+                                <div key={index} className="grid grid-cols-[1fr_100px_auto] items-center gap-2">
+                                    <p>{item.name}</p>
+                                    <Input
+                                        type="number"
+                                        value={item.quantity}
+                                        onChange={(e) => handleOrderItemChange(index, 'quantity', Number(e.target.value))}
+                                        className="w-full"
+                                    />
+                                    <Button variant="ghost" size="icon" onClick={() => handleRemoveOrderItem(index)}>
+                                        <Trash2 className="h-4 w-4 text-destructive"/>
+                                    </Button>
+                                </div>
+                            ))}
+                        </div>
+                         <Button variant="outline" size="sm" onClick={handleAddOrderItem} className="mt-2">
+                            <PlusCircle className="mr-2 h-4 w-4" /> Add Item
+                        </Button>
+                    </div>
+                )}
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setEditOrderDialogOpen(false)}>Cancel</Button>
+                    <Button onClick={handleSaveOrder}>Save Changes</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }

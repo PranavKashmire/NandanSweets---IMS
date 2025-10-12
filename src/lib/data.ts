@@ -142,6 +142,15 @@ export const dataApi = {
     }
     return Promise.resolve(undefined);
   },
+   updatePurchaseOrder: async (orderToUpdate: PurchaseOrder): Promise<PurchaseOrder | undefined> => {
+    const index = purchaseOrders.findIndex(po => po.id === orderToUpdate.id);
+    if (index > -1) {
+      purchaseOrders[index] = orderToUpdate;
+      notifyListeners();
+      return Promise.resolve(purchaseOrders[index]);
+    }
+    return Promise.resolve(undefined);
+  },
   addSweet: async (sweet: Omit<Sweet, 'id' | 'imageUrl' | 'imageHint'>): Promise<Sweet> => {
     const newSweet: Sweet = {
         ...sweet,
