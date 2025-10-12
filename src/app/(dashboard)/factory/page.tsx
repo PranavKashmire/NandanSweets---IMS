@@ -1,0 +1,318 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Package,
+  PackageCheck,
+  Truck,
+  MoreHorizontal,
+  PlusCircle,
+  FileText,
+  Boxes,
+  ClipboardList,
+} from 'lucide-react';
+import { dataApi } from '@/lib/data';
+import type { Sweet, PurchaseOrder } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
+
+const statusIcons = {
+  requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
+  preparing: <Boxes className="h-4 w-4 text-blue-500" />,
+  out_for_delivery: <Truck className="h-4 w-4 text-orange-500" />,
+  delivered: <PackageCheck className="h-4 w-4 text-green-500" />,
+  rejected: <PackageCheck className="h-4 w-4 text-red-500" />,
+};
+
+export default function FactoryDashboard() {
+  const [sweets, setSweets] = useState<Sweet[]>([]);
+  const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
+  const [isEditDialogOpen, setEditDialogOpen] = useState(false);
+  const [isAddDialogOpen, setAddDialogOpen] = useState(false);
+  const [selectedSweet, setSelectedSweet] = useState<Sweet | null>(null);
+  const [newSweet, setNewSweet] = useState({ name: '', price: 0, quantity: 0 });
+  const { toast } = useToast();
+
+  const fetchData = async () => {
+    const [sweetsData, poData] = await Promise.all([
+      dataApi.getSweets(),
+      dataApi.getPurchaseOrders(),
+    ]);
+    setSweets(sweetsData);
+    setPurchaseOrders(poData.sort((a,b) => (a.status === 'requested' ? -1 : 1)));
+  };
+
+  useEffect(() => {
+    fetchData();
+    const unsubscribe = dataApi.subscribe(fetchData);
+    return () => unsubscribe();
+  }, []);
+
+  const handleUpdateStatus = async (orderId: string, status: PurchaseOrder['status']) => {
+    await dataApi.updatePurchaseOrderStatus(orderId, status);
+    toast({
+      title: 'Order Status Updated',
+      description: `Order ${orderId} marked as ${status}.`,
+    });
+  };
+
+  const handleEditSweet = (sweet: Sweet) => {
+    setSelectedSweet(sweet);
+    setEditDialogOpen(true);
+  };
+  
+  const handleSaveSweet = async () => {
+    if (selectedSweet) {
+        await dataApi.updateSweet(selectedSweet);
+        toast({ title: 'Success', description: `${selectedSweet.name} has been updated.`});
+        setEditDialogOpen(false);
+    }
+  }
+
+  const handleAddNewSweet = async () => {
+    if (newSweet.name && newSweet.price > 0 && newSweet.quantity >= 0) {
+        await dataApi.addSweet(newSweet);
+        toast({ title: 'Success', description: `${newSweet.name} has been added.`});
+        setAddDialogOpen(false);
+        setNewSweet({ name: '', price: 0, quantity: 0 });
+    } else {
+        toast({ variant: 'destructive', title: 'Error', description: 'Please fill all fields correctly.'})
+    }
+  }
+
+  const productionStats = useMemo(() => {
+    const totalDispatched = purchaseOrders.filter(p => p.status === 'delivered').length;
+    const pendingProduction = purchaseOrders.filter(p => p.status === 'preparing').length;
+    const totalStock = sweets.reduce((sum, s) => sum + s.quantity, 0);
+    return { totalDispatched, pendingProduction, totalStock };
+  }, [purchaseOrders, sweets]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-bold font-headline">Factory Manager Dashboard</h1>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Stock</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{productionStats.totalStock} units</div>
+            <p className="text-xs text-muted-foreground">Across all sweet types</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Pending Production</CardTitle>
+            <Boxes className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{productionStats.pendingProduction} orders</div>
+            <p className="text-xs text-muted-foreground">Currently in preparation</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Dispatches</CardTitle>
+            <PackageCheck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{productionStats.totalDispatched}</div>
+            <p className="text-xs text-muted-foreground">Completed and delivered orders</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+          <CardHeader>
+            <CardTitle>Incoming Purchase Orders</CardTitle>
+            <CardDescription>
+              Review and manage purchase orders from kiosks.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="max-h-[400px] overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kiosk ID</TableHead>
+                  <TableHead>Items</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {purchaseOrders.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-medium">{order.kioskId}</TableCell>
+                    <TableCell>
+                      {order.items.map((item) => (
+                        <div key={item.sweetId}>
+                          {item.name} (x{item.quantity})
+                        </div>
+                      ))}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={order.status === 'delivered' ? 'default' : 'secondary'} className="capitalize">
+                         <div className="flex items-center gap-2">
+                           {statusIcons[order.status]}
+                           {order.status.replace('_', ' ')}
+                         </div>
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button aria-haspopup="true" size="icon" variant="ghost">
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'preparing')}>Mark as Preparing</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'out_for_delivery')}>Mark as Out for Delivery</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'delivered')}>Mark as Delivered</DropdownMenuItem>
+                          <DropdownMenuItem className="text-red-600" onClick={() => handleUpdateStatus(order.id, 'rejected')}>Reject Order</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        
+        <Card className="lg:col-span-3">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Inventory & Stock Control</CardTitle>
+              <CardDescription>Manage your sweet inventory.</CardDescription>
+            </div>
+            <Dialog open={isAddDialogOpen} onOpenChange={setAddDialogOpen}>
+                <DialogTrigger asChild>
+                    <Button size="sm" className="gap-1">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        Add New
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add New Sweet</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="name" className="text-right">Name</Label>
+                            <Input id="name" value={newSweet.name} onChange={(e) => setNewSweet({...newSweet, name: e.target.value})} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="price" className="text-right">Price</Label>
+                            <Input id="price" type="number" value={newSweet.price} onChange={(e) => setNewSweet({...newSweet, price: Number(e.target.value)})} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="quantity" className="text-right">Quantity</Label>
+                            <Input id="quantity" type="number" value={newSweet.quantity} onChange={(e) => setNewSweet({...newSweet, quantity: Number(e.target.value)})} className="col-span-3" />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button onClick={handleAddNewSweet}>Add Sweet</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+          </CardHeader>
+          <CardContent className="max-h-[400px] overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Sweet</TableHead>
+                  <TableHead>Stock</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sweets.map((sweet) => (
+                  <TableRow key={sweet.id}>
+                    <TableCell className="font-medium flex items-center gap-2">
+                      <Image src={sweet.imageUrl} alt={sweet.name} width={40} height={30} className="rounded-md" data-ai-hint={sweet.imageHint}/>
+                      {sweet.name}
+                    </TableCell>
+                    <TableCell>{sweet.quantity}</TableCell>
+                    <TableCell>₹{sweet.price}</TableCell>
+                    <TableCell>
+                      <Button variant="outline" size="sm" onClick={() => handleEditSweet(sweet)}>Edit</Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+
+       <Dialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Edit {selectedSweet?.name}</DialogTitle>
+            </DialogHeader>
+            {selectedSweet && (
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-name" className="text-right">Name</Label>
+                        <Input id="edit-name" value={selectedSweet.name} onChange={(e) => setSelectedSweet({...selectedSweet, name: e.target.value})} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-price" className="text-right">Price</Label>
+                        <Input id="edit-price" type="number" value={selectedSweet.price} onChange={(e) => setSelectedSweet({...selectedSweet, price: Number(e.target.value)})} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-quantity" className="text-right">Quantity</Label>
+                        <Input id="edit-quantity" type="number" value={selectedSweet.quantity} onChange={(e) => setSelectedSweet({...selectedSweet, quantity: Number(e.target.value)})} className="col-span-3" />
+                    </div>
+                </div>
+            )}
+            <DialogFooter>
+                <Button onClick={handleSaveSweet}>Save Changes</Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+    </div>
+  );
+}

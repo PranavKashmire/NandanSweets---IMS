@@ -1,0 +1,127 @@
+import type { Sweet, Sale, PurchaseOrder } from './types';
+import { PlaceHolderImages } from './placeholder-images';
+
+const initialSweets: Sweet[] = PlaceHolderImages.map((img, index) => ({
+  id: img.id,
+  name: img.id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+  price: Math.floor(Math.random() * 100) + 50,
+  quantity: Math.floor(Math.random() * 50) + 20,
+  imageUrl: img.imageUrl,
+  imageHint: img.imageHint,
+}));
+
+let sweets: Sweet[] = [...initialSweets];
+let sales: Sale[] = [];
+let purchaseOrders: PurchaseOrder[] = [
+    {
+        id: `po-1`,
+        kioskId: "kiosk-1",
+        items: [{sweetId: "gulab-jamun", quantity: 20, name: "Gulab Jamun"}],
+        status: "requested"
+    },
+    {
+        id: `po-2`,
+        kioskId: "kiosk-2",
+        items: [{sweetId: "jalebi", quantity: 30, name: "Jalebi"}, {sweetId: "rasgulla", quantity: 25, name: "Rasgulla"}],
+        status: "preparing"
+    }
+];
+
+// Simulate realtime updates
+const listeners: (() => void)[] = [];
+const notifyListeners = () => listeners.forEach(l => l());
+
+export const dataApi = {
+  subscribe: (listener: () => void) => {
+    listeners.push(listener);
+    return () => {
+      const index = listeners.indexOf(listener);
+      if (index > -1) {
+        listeners.splice(index, 1);
+      }
+    };
+  },
+  getSweets: async (): Promise<Sweet[]> => {
+    return Promise.resolve(JSON.parse(JSON.stringify(sweets)));
+  },
+  getSales: async (): Promise<Sale[]> => {
+    return Promise.resolve(JSON.parse(JSON.stringify(sales)));
+  },
+  getPurchaseOrders: async (): Promise<PurchaseOrder[]> => {
+    return Promise.resolve(JSON.parse(JSON.stringify(purchaseOrders)));
+  },
+  addSale: async (sale: Omit<Sale, 'id' | 'timestamp'>): Promise<Sale> => {
+    const newSale: Sale = {
+      ...sale,
+      id: `sale-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+    };
+    
+    // Update inventory
+    newSale.items.forEach(item => {
+      const sweet = sweets.find(s => s.id === item.id);
+      if (sweet) {
+        sweet.quantity -= item.orderQuantity;
+        if (sweet.quantity < 10 && !purchaseOrders.some(po => po.items.some(i => i.sweetId === sweet.id) && po.status !== 'delivered')) {
+            const newPO: PurchaseOrder = {
+                id: `po-${Date.now()}`,
+                kioskId: sale.kioskId,
+                items: [{ sweetId: sweet.id, name: sweet.name, quantity: 50 }],
+                status: 'requested',
+            };
+            purchaseOrders.unshift(newPO);
+        }
+      }
+    });
+
+    sales.unshift(newSale);
+    notifyListeners();
+    return Promise.resolve(newSale);
+  },
+  addPurchaseOrder: async (po: Omit<PurchaseOrder, 'id'>): Promise<PurchaseOrder> => {
+    const newPO: PurchaseOrder = {
+      ...po,
+      id: `po-${Date.now()}`,
+    };
+    purchaseOrders.unshift(newPO);
+    notifyListeners();
+    return Promise.resolve(newPO);
+  },
+  updatePurchaseOrderStatus: async (orderId: string, status: PurchaseOrder['status']): Promise<PurchaseOrder | undefined> => {
+    const order = purchaseOrders.find(po => po.id === orderId);
+    if (order) {
+      order.status = status;
+      if (status === 'delivered') {
+          order.items.forEach(item => {
+              const sweet = sweets.find(s => s.id === item.sweetId);
+              if (sweet) {
+                  sweet.quantity += item.quantity;
+              }
+          });
+      }
+      notifyListeners();
+      return Promise.resolve(order);
+    }
+    return Promise.resolve(undefined);
+  },
+  addSweet: async (sweet: Omit<Sweet, 'id' | 'imageUrl' | 'imageHint'>): Promise<Sweet> => {
+    const newSweet: Sweet = {
+        ...sweet,
+        id: sweet.name.toLowerCase().replace(/\s+/g, '-'),
+        imageUrl: `https://picsum.photos/seed/${sweet.name}/400/300`,
+        imageHint: 'custom sweet',
+    };
+    sweets.push(newSweet);
+    notifyListeners();
+    return Promise.resolve(newSweet);
+  },
+  updateSweet: async(sweetToUpdate: Sweet): Promise<Sweet | undefined> => {
+    const index = sweets.findIndex(s => s.id === sweetToUpdate.id);
+    if (index > -1) {
+        sweets[index] = sweetToUpdate;
+        notifyListeners();
+        return Promise.resolve(sweets[index]);
+    }
+    return Promise.resolve(undefined);
+  }
+};

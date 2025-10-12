@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "gulab-jamun",
+      "description": "Soft, spongy balls made of milk solids, deep-fried and soaked in sugar syrup.",
+      "imageUrl": "https://picsum.photos/seed/gulab-jamun/400/300",
+      "imageHint": "indian sweet"
+    },
+    {
+      "id": "jalebi",
+      "description": "Crispy, chewy, spiral-shaped sweets made by deep-frying a flour batter, then soaking in sugar syrup.",
+      "imageUrl": "https://picsum.photos/seed/jalebi/400/300",
+      "imageHint": "indian sweet"
+    },
+    {
+      "id": "rasgulla",
+      "description": "Spongy, white balls of chenna (Indian cottage cheese) cooked in light sugar syrup.",
+      "imageUrl": "https://picsum.photos/seed/rasgulla/400/300",
+      "imageHint": "bengali sweet"
+    },
+    {
+      "id": "ladoo",
+      "description": "Sphere-shaped sweets made from flour, fat, and sugar. Variations include besan, motichoor, and coconut.",
+      "imageUrl": "https://picsum.photos/seed/ladoo/400/300",
+      "imageHint": "indian sweet"
+    },
+    {
+      "id": "barfi",
+      "description": "A dense milk-based sweet, often flavored with fruits, nuts, or spices like cardamom.",
+      "imageUrl": "https://picsum.photos/seed/barfi/400/300",
+      "imageHint": "milk sweet"
+    },
+    {
+      "id": "kaju-katli",
+      "description": "A diamond-shaped sweet made from cashew nuts, sugar, and ghee.",
+      "imageUrl": "https://picsum.photos/seed/kaju-katli/400/300",
+      "imageHint": "cashew sweet"
+    },
+    {
+      "id": "rasmalai",
+      "description": "Soft chenna discs soaked in clotted cream (malai) flavored with cardamom and saffron.",
+      "imageUrl": "https://picsum.photos/seed/rasmalai/400/300",
+      "imageHint": "milk dessert"
+    },
+    {
+      "id": "mysore-pak",
+      "description": "A rich, buttery sweet made from gram flour, ghee, and sugar, originating from Mysore.",
+      "imageUrl": "https://picsum.photos/seed/mysore-pak/400/300",
+      "imageHint": "ghee sweet"
+    }
+  ]
 }
