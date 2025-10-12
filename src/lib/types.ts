@@ -8,6 +8,16 @@ export interface User {
   role: UserRole;
 }
 
+export interface Kiosk {
+    id: string;
+    name: string;
+    location: string;
+    openingTime: string | null;
+    closingTime: string | null;
+    openingPhoto: string | null;
+    closingPhoto: string | null;
+}
+
 export interface Sweet {
   id: string;
   name: string;

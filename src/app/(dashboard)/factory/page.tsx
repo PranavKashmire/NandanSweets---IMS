@@ -335,68 +335,6 @@ export default function FactoryDashboard() {
         </Card>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle>Combined Inventory Insights</CardTitle>
-          </CardHeader>
-          <CardContent className="max-h-[300px] overflow-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Sweet</TableHead>
-                  <TableHead className="text-right">Total Stock</TableHead>
-                  <TableHead className="text-right">Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sweets.map((sweet) => (
-                  <TableRow key={sweet.id}>
-                    <TableCell>{sweet.name}</TableCell>
-                    <TableCell className="text-right">{sweet.quantity}</TableCell>
-                    <TableCell className="text-right">
-                      <Badge variant={sweet.quantity > 50 ? "secondary" : sweet.quantity > 10 ? 'default' : 'destructive'}>
-                        {sweet.quantity > 100 ? "Overstocked" : sweet.quantity > 10 ? "Healthy" : "Low Stock"}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-                <Store className="h-5 w-5" />
-                Kiosk Reports
-            </CardTitle>
-             <CardDescription>Performance of each kiosk.</CardDescription>
-          </CardHeader>
-          <CardContent className="max-h-[300px] overflow-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Kiosk</TableHead>
-                  <TableHead className="text-right">Total Revenue</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {kiosks.map((kiosk) => (
-                  <TableRow key={kiosk.id}>
-                    <TableCell>
-                        <div className="font-medium">{kiosk.name}</div>
-                        <div className="text-xs text-muted-foreground">{kiosk.id}</div>
-                    </TableCell>
-                    <TableCell className="text-right">₹{(kioskRevenues.get(kiosk.id) || 0).toLocaleString()}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
-
        <Dialog open={isEditDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent>
             <DialogHeader>

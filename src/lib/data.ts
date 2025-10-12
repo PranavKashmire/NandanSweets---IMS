@@ -1,4 +1,4 @@
-import type { Sweet, Sale, PurchaseOrder, User } from './types';
+import type { Sweet, Sale, PurchaseOrder, User, Kiosk } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const initialSweets: Sweet[] = PlaceHolderImages.map((img, index) => ({
@@ -32,6 +32,13 @@ let purchaseOrders: PurchaseOrder[] = [
 let mockUsers: User[] = [
     { id: 'kiosk-1', name: 'Kiosk Alpha', email: 'kiosk1@nandan.com', role: 'kiosk'},
     { id: 'kiosk-2', name: 'Kiosk Beta', email: 'kiosk2@nandan.com', role: 'kiosk'},
+    { id: 'factory-1', name: 'Factory Manager', email: 'factory@nandan.com', role: 'factory'},
+    { id: 'owner-1', name: 'Shop Owner', email: 'owner@nandan.com', role: 'owner'},
+];
+
+let kioskData: Kiosk[] = [
+    { id: 'kiosk-1', name: 'Kiosk Alpha', location: 'Mall 1', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
+    { id: 'kiosk-2', name: 'Kiosk Beta', location: 'High Street', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
 ];
 
 // Simulate realtime updates
@@ -59,6 +66,25 @@ export const dataApi = {
   },
   getKiosks: async (): Promise<User[]> => {
     return Promise.resolve(JSON.parse(JSON.stringify(mockUsers.filter(u => u.role === 'kiosk'))));
+  },
+  getKioskData: async (kioskId: string): Promise<Kiosk | undefined> => {
+      const data = kioskData.find(k => k.id === kioskId);
+      return Promise.resolve(data ? JSON.parse(JSON.stringify(data)) : undefined);
+  },
+  updateKioskTimings: async (kioskId: string, type: 'open' | 'close', time: string, photoUrl: string): Promise<Kiosk | undefined> => {
+    const kiosk = kioskData.find(k => k.id === kioskId);
+    if (kiosk) {
+        if (type === 'open') {
+            kiosk.openingTime = time;
+            kiosk.openingPhoto = photoUrl;
+        } else {
+            kiosk.closingTime = time;
+            kiosk.closingPhoto = photoUrl;
+        }
+        notifyListeners();
+        return Promise.resolve(JSON.parse(JSON.stringify(kiosk)));
+    }
+    return Promise.resolve(undefined);
   },
   addSale: async (sale: Omit<Sale, 'id' | 'timestamp'>): Promise<Sale> => {
     const newSale: Sale = {

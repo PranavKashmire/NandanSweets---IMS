@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +26,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
   PlusCircle,
   MinusCircle,
   XCircle,
@@ -37,11 +46,15 @@ import {
   ClipboardList,
   Boxes,
   PackageCheck,
+  Clock,
+  Camera,
+  Timer,
+  TimerOff,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { dataApi } from '@/lib/data';
-import type { Sweet, CartItem, Sale, PurchaseOrder } from '@/lib/types';
+import type { Sweet, CartItem, Sale, PurchaseOrder, Kiosk } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -345,22 +358,162 @@ function RecentSalesTab({ sales }: { sales: Sale[] }) {
     )
 }
 
+function TimeClockTab({ kioskData, onUpdate }: { kioskData: Kiosk | null, onUpdate: () => void }) {
+    const { user } = useAuth();
+    const { toast } = useToast();
+    const [isCameraOpen, setCameraOpen] = useState(false);
+    const [cameraType, setCameraType] = useState<'open' | 'close' | null>(null);
+    const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+        if (isCameraOpen) {
+            const getCameraPermission = async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    setHasCameraPermission(true);
+                    if (videoRef.current) {
+                        videoRef.current.srcObject = stream;
+                    }
+                } catch (error) {
+                    console.error('Error accessing camera:', error);
+                    setHasCameraPermission(false);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Camera Access Denied',
+                        description: 'Please enable camera permissions in your browser settings to use this feature.',
+                    });
+                    setCameraOpen(false);
+                }
+            };
+            getCameraPermission();
+        } else {
+            if (videoRef.current && videoRef.current.srcObject) {
+                const stream = videoRef.current.srcObject as MediaStream;
+                stream.getTracks().forEach(track => track.stop());
+                videoRef.current.srcObject = null;
+            }
+        }
+    }, [isCameraOpen, toast]);
+
+    const handleCapture = async () => {
+        if (!videoRef.current || !canvasRef.current || !user || !cameraType) return;
+        
+        const video = videoRef.current;
+        const canvas = canvasRef.current;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (context) {
+            context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+            const photoUrl = canvas.toDataURL('image/jpeg');
+            const currentTime = new Date().toISOString();
+            
+            await dataApi.updateKioskTimings(user.id, cameraType, currentTime, photoUrl);
+            toast({
+                title: `Clocked ${cameraType === 'open' ? 'In' : 'Out'}`,
+                description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
+            });
+            onUpdate();
+            setCameraOpen(false);
+        }
+    };
+
+    const openCamera = (type: 'open' | 'close') => {
+        setCameraType(type);
+        setCameraOpen(true);
+    };
+
+    return (
+        <>
+            <div className="grid gap-6 md:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><Timer /> Shop Opening Time</CardTitle>
+                        <CardDescription>Clock in by taking a picture of the shop front.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {kioskData?.openingTime ? (
+                            <div className="space-y-4">
+                                <p className="text-2xl font-bold">{format(new Date(kioskData.openingTime), 'pp')}</p>
+                                {kioskData.openingPhoto && <Image src={kioskData.openingPhoto} alt="Shop opening" width={400} height={300} className="rounded-md border aspect-video object-cover" />}
+                            </div>
+                        ) : (
+                           <p className="text-muted-foreground">Not clocked in yet.</p>
+                        )}
+                    </CardContent>
+                    <CardFooter>
+                        <Button onClick={() => openCamera('open')}><Camera className="mr-2 h-4 w-4"/> Clock In</Button>
+                    </CardFooter>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2"><TimerOff /> Shop Closing Time</CardTitle>
+                        <CardDescription>Clock out by taking a picture of the closed shop.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {kioskData?.closingTime ? (
+                            <div className="space-y-4">
+                                <p className="text-2xl font-bold">{format(new Date(kioskData.closingTime), 'pp')}</p>
+                                {kioskData.closingPhoto && <Image src={kioskData.closingPhoto} alt="Shop closing" width={400} height={300} className="rounded-md border aspect-video object-cover" />}
+                            </div>
+                        ) : (
+                             <p className="text-muted-foreground">Not clocked out yet.</p>
+                        )}
+                    </CardContent>
+                     <CardFooter>
+                        <Button onClick={() => openCamera('close')} variant="destructive"><Camera className="mr-2 h-4 w-4"/> Clock Out</Button>
+                    </CardFooter>
+                </Card>
+            </div>
+            <Dialog open={isCameraOpen} onOpenChange={setCameraOpen}>
+                <DialogContent className="max-w-3xl">
+                    <DialogHeader>
+                        <DialogTitle>Capture {cameraType === 'open' ? 'Opening' : 'Closing'} Photo</DialogTitle>
+                    </DialogHeader>
+                    <div className="relative">
+                        <video ref={videoRef} className="w-full aspect-video rounded-md bg-black" autoPlay muted />
+                        {hasCameraPermission === false && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-md">
+                                <Alert variant="destructive" className="w-auto">
+                                    <AlertTitle>Camera Access Required</AlertTitle>
+                                    <AlertDescription>
+                                        Please allow camera access to use this feature.
+                                    </AlertDescription>
+                                </Alert>
+                            </div>
+                        )}
+                        <canvas ref={canvasRef} className="hidden" />
+                    </div>
+                    <DialogFooter>
+                        <Button onClick={handleCapture} disabled={!hasCameraPermission}>Capture and Submit</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
+
 export default function KioskPage() {
   const { user } = useAuth();
   const [sweets, setSweets] = useState<Sweet[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
+  const [kioskData, setKioskData] = useState<Kiosk | null>(null);
   
   const fetchData = useCallback(async () => {
     if (!user) return;
-    const [sweetsData, salesData, poData] = await Promise.all([
+    const [sweetsData, salesData, poData, kioskDetails] = await Promise.all([
       dataApi.getSweets(),
       dataApi.getSales(),
       dataApi.getPurchaseOrders(),
+      dataApi.getKioskData(user.id),
     ]);
     setSweets(sweetsData);
     setSales(salesData.filter(s => s.kioskId === user.id));
     setPurchaseOrders(poData.filter(po => po.kioskId === user.id));
+    setKioskData(kioskDetails || null);
   }, [user]);
 
   useEffect(() => {
@@ -390,7 +543,7 @@ export default function KioskPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Kiosk Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Today&apos;s Revenue</CardTitle>
@@ -418,17 +571,43 @@ export default function KioskPage() {
                 <div className="text-2xl font-bold">{todayStats.lowStockItems}</div>
             </CardContent>
         </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Opening Time</CardTitle>
+                <Timer className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">
+                    {kioskData?.openingTime ? format(new Date(kioskData.openingTime), 'p') : 'N/A'}
+                </div>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Closing Time</CardTitle>
+                <TimerOff className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">
+                    {kioskData?.closingTime ? format(new Date(kioskData.closingTime), 'p') : 'N/A'}
+                </div>
+            </CardContent>
+        </Card>
       </div>
 
       <Tabs defaultValue="sales">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="sales"><ShoppingCart className="h-4 w-4 mr-2"/>Sales System</TabsTrigger>
+          <TabsTrigger value="clock-in-out"><Clock className="h-4 w-4 mr-2"/>Clock In/Out</TabsTrigger>
           <TabsTrigger value="inventory"><Package className="h-4 w-4 mr-2"/>Inventory</TabsTrigger>
           <TabsTrigger value="orders"><Truck className="h-4 w-4 mr-2"/>Deliveries</TabsTrigger>
           <TabsTrigger value="recent-sales"><History className="h-4 w-4 mr-2"/>Recent Sales</TabsTrigger>
         </TabsList>
         <TabsContent value="sales">
           <SalesTab sweets={sweets} onDataChange={fetchData}/>
+        </TabsContent>
+         <TabsContent value="clock-in-out">
+          <TimeClockTab kioskData={kioskData} onUpdate={fetchData} />
         </TabsContent>
         <TabsContent value="inventory">
           <InventoryTab sweets={sweets}/>
