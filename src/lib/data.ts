@@ -1,4 +1,4 @@
-import type { Sweet, Sale, PurchaseOrder } from './types';
+import type { Sweet, Sale, PurchaseOrder, User } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const initialSweets: Sweet[] = PlaceHolderImages.map((img, index) => ({
@@ -29,6 +29,11 @@ let purchaseOrders: PurchaseOrder[] = [
     }
 ];
 
+let mockUsers: User[] = [
+    { id: 'kiosk-1', name: 'Kiosk Alpha', email: 'kiosk1@nandan.com', role: 'kiosk'},
+    { id: 'kiosk-2', name: 'Kiosk Beta', email: 'kiosk2@nandan.com', role: 'kiosk'},
+];
+
 // Simulate realtime updates
 const listeners: (() => void)[] = [];
 const notifyListeners = () => listeners.forEach(l => l());
@@ -51,6 +56,9 @@ export const dataApi = {
   },
   getPurchaseOrders: async (): Promise<PurchaseOrder[]> => {
     return Promise.resolve(JSON.parse(JSON.stringify(purchaseOrders)));
+  },
+  getKiosks: async (): Promise<User[]> => {
+    return Promise.resolve(JSON.parse(JSON.stringify(mockUsers.filter(u => u.role === 'kiosk'))));
   },
   addSale: async (sale: Omit<Sale, 'id' | 'timestamp'>): Promise<Sale> => {
     const newSale: Sale = {

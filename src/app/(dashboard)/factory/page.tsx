@@ -47,9 +47,10 @@ import {
   ClipboardList,
   IndianRupee,
   ShoppingCart,
+  Store,
 } from 'lucide-react';
 import { dataApi } from '@/lib/data';
-import type { Sweet, PurchaseOrder, Sale } from '@/lib/types';
+import type { Sweet, PurchaseOrder, Sale, User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -66,6 +67,7 @@ export default function FactoryDashboard() {
   const [sweets, setSweets] = useState<Sweet[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
+  const [kiosks, setKiosks] = useState<User[]>([]);
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [selectedSweet, setSelectedSweet] = useState<Sweet | null>(null);
@@ -73,14 +75,16 @@ export default function FactoryDashboard() {
   const { toast } = useToast();
 
   const fetchData = async () => {
-    const [sweetsData, poData, salesData] = await Promise.all([
+    const [sweetsData, poData, salesData, kiosksData] = await Promise.all([
       dataApi.getSweets(),
       dataApi.getPurchaseOrders(),
       dataApi.getSales(),
+      dataApi.getKiosks(),
     ]);
     setSweets(sweetsData);
     setPurchaseOrders(poData.sort((a,b) => (new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())).sort((a,b) => (a.status === 'requested' ? -1 : 1)));
     setSales(salesData);
+    setKiosks(kiosksData);
   };
 
   useEffect(() => {
@@ -129,6 +133,15 @@ export default function FactoryDashboard() {
     const totalOrders = sales.length;
     return { totalDispatched, pendingProduction, totalStock, totalRevenue, totalOrders };
   }, [purchaseOrders, sweets, sales]);
+
+  const kioskRevenues = useMemo(() => {
+    const revenues = new Map<string, number>();
+    sales.forEach(sale => {
+      const currentRevenue = revenues.get(sale.kioskId) || 0;
+      revenues.set(sale.kioskId, currentRevenue + sale.totalPrice);
+    });
+    return revenues;
+  }, [sales]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -314,6 +327,68 @@ export default function FactoryDashboard() {
                     <TableCell>
                       <Button variant="outline" size="sm" onClick={() => handleEditSweet(sweet)}>Edit</Button>
                     </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
+
+       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+          <CardHeader>
+            <CardTitle>Combined Inventory Insights</CardTitle>
+          </CardHeader>
+          <CardContent className="max-h-[300px] overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Sweet</TableHead>
+                  <TableHead className="text-right">Total Stock</TableHead>
+                  <TableHead className="text-right">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sweets.map((sweet) => (
+                  <TableRow key={sweet.id}>
+                    <TableCell>{sweet.name}</TableCell>
+                    <TableCell className="text-right">{sweet.quantity}</TableCell>
+                    <TableCell className="text-right">
+                      <Badge variant={sweet.quantity > 50 ? "secondary" : sweet.quantity > 10 ? 'default' : 'destructive'}>
+                        {sweet.quantity > 100 ? "Overstocked" : sweet.quantity > 10 ? "Healthy" : "Low Stock"}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <Store className="h-5 w-5" />
+                Kiosk Reports
+            </CardTitle>
+             <CardDescription>Performance of each kiosk.</CardDescription>
+          </CardHeader>
+          <CardContent className="max-h-[300px] overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Kiosk</TableHead>
+                  <TableHead className="text-right">Total Revenue</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {kiosks.map((kiosk) => (
+                  <TableRow key={kiosk.id}>
+                    <TableCell>
+                        <div className="font-medium">{kiosk.name}</div>
+                        <div className="text-xs text-muted-foreground">{kiosk.id}</div>
+                    </TableCell>
+                    <TableCell className="text-right">₹{(kioskRevenues.get(kiosk.id) || 0).toLocaleString()}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
