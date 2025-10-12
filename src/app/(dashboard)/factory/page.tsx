@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -49,6 +50,7 @@ import { dataApi } from '@/lib/data';
 import type { Sweet, PurchaseOrder } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { format, formatDistanceToNow } from 'date-fns';
 
 const statusIcons = {
   requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
@@ -73,7 +75,7 @@ export default function FactoryDashboard() {
       dataApi.getPurchaseOrders(),
     ]);
     setSweets(sweetsData);
-    setPurchaseOrders(poData.sort((a,b) => (a.status === 'requested' ? -1 : 1)));
+    setPurchaseOrders(poData.sort((a,b) => (new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())).sort((a,b) => (a.status === 'requested' ? -1 : 1)));
   };
 
   useEffect(() => {
@@ -173,6 +175,7 @@ export default function FactoryDashboard() {
                   <TableHead>Kiosk ID</TableHead>
                   <TableHead>Items</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Time</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
                   </TableHead>
@@ -196,6 +199,11 @@ export default function FactoryDashboard() {
                            {order.status.replace('_', ' ')}
                          </div>
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                        <div className="text-xs text-muted-foreground" title={format(new Date(order.timestamp), "PPpp")}>
+                            {formatDistanceToNow(new Date(order.timestamp), { addSuffix: true })}
+                        </div>
                     </TableCell>
                     <TableCell>
                       <DropdownMenu>

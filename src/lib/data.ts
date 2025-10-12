@@ -17,13 +17,15 @@ let purchaseOrders: PurchaseOrder[] = [
         id: `po-1`,
         kioskId: "kiosk-1",
         items: [{sweetId: "gulab-jamun", quantity: 20, name: "Gulab Jamun"}],
-        status: "requested"
+        status: "requested",
+        timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
     },
     {
         id: `po-2`,
         kioskId: "kiosk-2",
         items: [{sweetId: "jalebi", quantity: 30, name: "Jalebi"}, {sweetId: "rasgulla", quantity: 25, name: "Rasgulla"}],
-        status: "preparing"
+        status: "preparing",
+        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     }
 ];
 
@@ -68,6 +70,7 @@ export const dataApi = {
                 kioskId: sale.kioskId,
                 items: [{ sweetId: sweet.id, name: sweet.name, quantity: 50 }],
                 status: 'requested',
+                timestamp: new Date().toISOString(),
             };
             purchaseOrders.unshift(newPO);
         }
@@ -78,10 +81,11 @@ export const dataApi = {
     notifyListeners();
     return Promise.resolve(newSale);
   },
-  addPurchaseOrder: async (po: Omit<PurchaseOrder, 'id'>): Promise<PurchaseOrder> => {
+  addPurchaseOrder: async (po: Omit<PurchaseOrder, 'id' | 'timestamp'>): Promise<PurchaseOrder> => {
     const newPO: PurchaseOrder = {
       ...po,
       id: `po-${Date.now()}`,
+      timestamp: new Date().toISOString(),
     };
     purchaseOrders.unshift(newPO);
     notifyListeners();

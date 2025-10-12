@@ -1,3 +1,4 @@
+
 export type UserRole = "kiosk" | "factory" | "owner";
 
 export interface User {
@@ -36,4 +37,5 @@ export interface PurchaseOrder {
   kioskId: string;
   items: { sweetId: string; quantity: number, name: string }[];
   status: OrderStatus;
+  timestamp: string;
 }
