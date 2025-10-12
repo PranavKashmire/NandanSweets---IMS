@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the system with different roles.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "name": {
+          "type": "string",
+          "description": "User's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "User's role within the system (kiosk, factory_manager, shop_owner)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "role"
+      ]
+    },
+    "InventoryItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InventoryItem",
+      "type": "object",
+      "description": "Represents an item in the inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the inventory item."
+        },
+        "itemName": {
+          "type": "string",
+          "description": "Name of the inventory item."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the item in stock."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the item."
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "Expiry date of the item.",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Reference to the User who created the inventory item. (Relationship: User 1:N InventoryItem)"
+        }
+      },
+      "required": [
+        "id",
+        "itemName",
+        "quantity",
+        "price",
+        "expiryDate",
+        "createdBy"
+      ]
+    },
+    "Sale": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Sale",
+      "type": "object",
+      "description": "Represents a sale transaction.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the sale."
+        },
+        "kioskId": {
+          "type": "string",
+          "description": "Reference to the Kiosk where the sale occurred. (Relationship: Kiosk 1:N Sale)"
+        },
+        "items": {
+          "type": "array",
+          "description": "List of item ids that were sold with quantities.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "Total price of the sale."
+        },
+        "paymentMode": {
+          "type": "string",
+          "description": "Payment mode used for the sale (UPI/Cash)."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of the sale.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "kioskId",
+        "items",
+        "totalPrice",
+        "paymentMode",
+        "timestamp"
+      ]
+    },
+    "PurchaseOrder": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PurchaseOrder",
+      "type": "object",
+      "description": "Represents a purchase order from a kiosk.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the purchase order."
+        },
+        "kioskId": {
+          "type": "string",
+          "description": "Reference to the Kiosk that placed the order. (Relationship: Kiosk 1:N PurchaseOrder)"
+        },
+        "items": {
+          "type": "array",
+          "description": "List of item ids requested in the purchase order with quantities.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the purchase order (requested/preparing/out_for_delivery/delivered)."
+        }
+      },
+      "required": [
+        "id",
+        "kioskId",
+        "items",
+        "status"
+      ]
+    },
+    "Delivery": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Delivery",
+      "type": "object",
+      "description": "Represents a delivery from the factory to a kiosk.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the delivery."
+        },
+        "orderId": {
+          "type": "string",
+          "description": "Reference to the PurchaseOrder being delivered. (Relationship: PurchaseOrder 1:1 Delivery)"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the delivery."
+        },
+        "factoryManagerId": {
+          "type": "string",
+          "description": "Reference to the User (Factory Manager) who handled the delivery. (Relationship: User 1:N Delivery)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of the last status update.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "status",
+        "factoryManagerId",
+        "updatedAt"
+      ]
+    },
+    "Kiosk": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Kiosk",
+      "type": "object",
+      "description": "Represents a sweet kiosk.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the kiosk."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the kiosk."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the kiosk."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "location"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. The 'userId' parameter corresponds to the Firebase Auth UID.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, matching the Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/kiosks/{kioskId}",
+        "definition": {
+          "entityName": "Kiosk",
+          "schema": {
+            "$ref": "#/backend/entities/Kiosk"
+          },
+          "description": "Stores kiosk information.",
+          "params": [
+            {
+              "name": "kioskId",
+              "description": "The unique identifier for the kiosk."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/inventoryItems/{inventoryItemId}",
+        "definition": {
+          "entityName": "InventoryItem",
+          "schema": {
+            "$ref": "#/backend/entities/InventoryItem"
+          },
+          "description": "Stores all the inventory items. Includes `createdBy` field of the User who created the inventory item, which enables authorization independence.",
+          "params": [
+            {
+              "name": "inventoryItemId",
+              "description": "The unique identifier for the inventory item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/sales/{saleId}",
+        "definition": {
+          "entityName": "Sale",
+          "schema": {
+            "$ref": "#/backend/entities/Sale"
+          },
+          "description": "Stores sales transaction data. Includes denormalized 'kioskId' field for authorization independence.",
+          "params": [
+            {
+              "name": "saleId",
+              "description": "The unique identifier for the sale."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/purchaseOrders/{purchaseOrderId}",
+        "definition": {
+          "entityName": "PurchaseOrder",
+          "schema": {
+            "$ref": "#/backend/entities/PurchaseOrder"
+          },
+          "description": "Stores purchase order data. Includes denormalized 'kioskId' field for authorization independence.",
+          "params": [
+            {
+              "name": "purchaseOrderId",
+              "description": "The unique identifier for the purchase order."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/deliveries/{deliveryId}",
+        "definition": {
+          "entityName": "Delivery",
+          "schema": {
+            "$ref": "#/backend/entities/Delivery"
+          },
+          "description": "Stores delivery information.",
+          "params": [
+            {
+              "name": "deliveryId",
+              "description": "The unique identifier for the delivery."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the \"Nandan Sweets Inventory Management System\" with a focus on role-based access control and real-time data synchronization. The structure emphasizes authorization independence by denormalizing relevant authorization data (like Kiosk ownership for Sales and Purchase Orders) directly into documents, avoiding the need for `get()` calls in security rules.  Structural segregation is maintained by housing different data types with distinct access requirements in separate collections.\n\n*   **Authorization Independence**: Achieved by denormalizing Kiosk IDs into `Sales` and `PurchaseOrders`, as well as the `createdBy` field from the User into `InventoryItem`. This ensures that access control decisions for these entities do not require fetching parent documents, supporting atomic operations.\n*   **QAPs (Queryability and Protection)**: The structure supports secure `list` operations. Path-based ownership for user-specific data (e.g., `/users/{userId}/inventoryItems/{inventoryItemId}`) allows efficient querying of inventory items created by a specific user. Segregation ensures that listing a collection only returns documents that the user is authorized to view.\n*   **DBAC (Database Authenticated Control)**: Roles are managed within the `users` collection based on the document's `role` field. Firebase Authentication's `request.auth.uid` is used in conjunction with the database data to enforce access control."
+  }
+}
