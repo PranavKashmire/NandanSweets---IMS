@@ -130,6 +130,13 @@ export default function FactoryDashboard() {
     return { totalDispatched, pendingProduction, totalStock, totalRevenue, totalOrders };
   }, [purchaseOrders, sweets, sales]);
 
+  const salesByKiosk = useMemo(() => {
+    return sales.reduce((acc, sale) => {
+      acc[sale.kioskId] = (acc[sale.kioskId] || 0) + sale.totalPrice;
+      return acc;
+    }, {} as Record<string, number>);
+  }, [sales]);
+
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Factory Manager Dashboard</h1>
@@ -202,6 +209,7 @@ export default function FactoryDashboard() {
                   <TableHead>Kiosk ID</TableHead>
                   <TableHead>Items</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Kiosk Revenue</TableHead>
                   <TableHead>Time</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
@@ -227,6 +235,7 @@ export default function FactoryDashboard() {
                          </div>
                       </Badge>
                     </TableCell>
+                    <TableCell>₹{(salesByKiosk[order.kioskId] || 0).toLocaleString()}</TableCell>
                     <TableCell>
                         <div className="text-xs text-muted-foreground" title={format(new Date(order.timestamp), "PPpp")}>
                             {formatDistanceToNow(new Date(order.timestamp), { addSuffix: true })}
