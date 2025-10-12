@@ -364,10 +364,12 @@ export default function KioskPage() {
   }, [user]);
 
   useEffect(() => {
-    fetchData();
-    const unsubscribe = dataApi.subscribe(fetchData);
-    return () => unsubscribe();
-  }, [fetchData]);
+    if (user) {
+        fetchData();
+        const unsubscribe = dataApi.subscribe(fetchData);
+        return () => unsubscribe();
+    }
+  }, [fetchData, user]);
   
   const todayStats = useMemo(() => {
     const today = new Date().toDateString();
@@ -380,6 +382,10 @@ export default function KioskPage() {
         lowStockItems: lowStockCount,
     }
   }, [sales, sweets]);
+
+  if (!user) {
+    return null; // Or a loading spinner
+  }
 
   return (
     <div className="flex flex-col gap-4">
