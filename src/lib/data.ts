@@ -68,7 +68,11 @@ export const dataApi = {
     return Promise.resolve(JSON.parse(JSON.stringify(kiosks)));
   },
   getKiosk: async (id: string): Promise<Kiosk | undefined> => {
-    return Promise.resolve(JSON.parse(JSON.stringify(kiosks.find(k => k.id === id))));
+    const kiosk = kiosks.find(k => k.id === id);
+    if (kiosk) {
+      return Promise.resolve(JSON.parse(JSON.stringify(kiosk)));
+    }
+    return Promise.resolve(undefined);
   },
   addSale: async (sale: Omit<Sale, 'id' | 'timestamp'>): Promise<Sale> => {
     const newSale: Sale = {
