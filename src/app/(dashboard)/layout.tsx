@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Icons } from '@/components/Icons';
-import { Bell, CakeSlice, Factory, Home, LayoutDashboard, LogOut, Menu, ShoppingCart, Users } from 'lucide-react';
+import { History, Home, LayoutDashboard, LogOut, Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +27,7 @@ const navItems = {
   ],
   factory: [
     { href: '/factory', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '/factory/analytics', icon: History, label: 'Past Analytics' },
   ],
   owner: [
     { href: '/owner', icon: LayoutDashboard, label: 'Overview' },
