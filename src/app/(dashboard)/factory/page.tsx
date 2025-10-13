@@ -64,6 +64,8 @@ import type { Sweet, PurchaseOrder, Sale, User, Kiosk } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { format, formatDistanceToNow } from 'date-fns';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 const statusIcons = {
   requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
@@ -77,7 +79,11 @@ export default function FactoryDashboard() {
   const [sweets, setSweets] = useState<Sweet[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
-  const [kiosks, setKiosks] = useState<Kiosk[]>([]);
+  
+  const firestore = useFirestore();
+  const kiosksCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'kiosks') : null, [firestore]);
+  const { data: kiosks } = useCollection<Kiosk>(kiosksCollectionRef);
+
   const [isEditDialogOpen, setEditDialogOpen] = useState(false);
   const [isAddDialogOpen, setAddDialogOpen] = useState(false);
   const [isEditOrderDialogOpen, setEditOrderDialogOpen] = useState(false);
@@ -87,16 +93,14 @@ export default function FactoryDashboard() {
   const { toast } = useToast();
 
   const fetchData = async () => {
-    const [sweetsData, poData, salesData, kiosksData] = await Promise.all([
+    const [sweetsData, poData, salesData] = await Promise.all([
       dataApi.getSweets(),
       dataApi.getPurchaseOrders(),
       dataApi.getSales(),
-      dataApi.getAllKioskData(),
     ]);
     setSweets(sweetsData);
     setPurchaseOrders(poData.sort((a,b) => (new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())).sort((a,b) => (a.status === 'requested' ? -1 : 1)));
     setSales(salesData);
-    setKiosks(kiosksData);
   };
 
   useEffect(() => {
@@ -436,7 +440,7 @@ export default function FactoryDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {kiosks.map((kiosk) => (
+                {kiosks && kiosks.map((kiosk) => (
                   <TableRow key={kiosk.id}>
                     <TableCell className="font-medium">{kiosk.name}</TableCell>
                     <TableCell>₹{(kioskRevenues.get(kiosk.id) || 0).toLocaleString()}</TableCell>
@@ -531,3 +535,5 @@ export default function FactoryDashboard() {
     </div>
   );
 }
+
+    

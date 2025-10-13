@@ -58,6 +58,8 @@ import type { Sweet, CartItem, Sale, PurchaseOrder, Kiosk } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
+import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, doc, updateDoc } from 'firebase/firestore';
 
 const statusIcons = {
   requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
@@ -358,9 +360,10 @@ function RecentSalesTab({ sales }: { sales: Sale[] }) {
     )
 }
 
-function TimeClockTab({ kioskData, onUpdate }: { kioskData: Kiosk | null, onUpdate: () => void }) {
+function TimeClockTab({ kioskData }: { kioskData: Kiosk | null }) {
     const { user } = useAuth();
     const { toast } = useToast();
+    const firestore = useFirestore();
     const [isCameraOpen, setCameraOpen] = useState(false);
     const [cameraType, setCameraType] = useState<'open' | 'close' | null>(null);
     const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -398,7 +401,7 @@ function TimeClockTab({ kioskData, onUpdate }: { kioskData: Kiosk | null, onUpda
     }, [isCameraOpen, toast]);
 
     const handleCapture = async () => {
-        if (!videoRef.current || !canvasRef.current || !user || !cameraType) return;
+        if (!videoRef.current || !canvasRef.current || !user || !cameraType || !firestore) return;
         
         const video = videoRef.current;
         const canvas = canvasRef.current;
@@ -410,12 +413,18 @@ function TimeClockTab({ kioskData, onUpdate }: { kioskData: Kiosk | null, onUpda
             const photoUrl = canvas.toDataURL('image/jpeg');
             const currentTime = new Date().toISOString();
             
-            await dataApi.updateKioskTimings(user.id, cameraType, currentTime, photoUrl);
+            const kioskDocRef = doc(firestore, 'kiosks', user.id);
+            const updatePayload = {
+                [`${cameraType}ingTime`]: currentTime,
+                [`${cameraType}ingPhoto`]: photoUrl,
+            };
+
+            await updateDoc(kioskDocRef, updatePayload);
+
             toast({
                 title: `Clocked ${cameraType === 'open' ? 'In' : 'Out'}`,
                 description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
             });
-            onUpdate();
             setCameraOpen(false);
         }
     };
@@ -497,23 +506,28 @@ function TimeClockTab({ kioskData, onUpdate }: { kioskData: Kiosk | null, onUpda
 
 export default function KioskPage() {
   const { user } = useAuth();
+  const firestore = useFirestore();
+
   const [sweets, setSweets] = useState<Sweet[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
-  const [kioskData, setKioskData] = useState<Kiosk | null>(null);
   
+  const kioskDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'kiosks', user.id);
+  }, [firestore, user]);
+  const { data: kioskData } = useDoc<Kiosk>(kioskDocRef);
+
   const fetchData = useCallback(async () => {
     if (!user) return;
-    const [sweetsData, salesData, poData, kioskDetails] = await Promise.all([
+    const [sweetsData, salesData, poData] = await Promise.all([
       dataApi.getSweets(),
       dataApi.getSales(),
       dataApi.getPurchaseOrders(),
-      dataApi.getKioskData(user.id),
     ]);
     setSweets(sweetsData);
     setSales(salesData.filter(s => s.kioskId === user.id));
     setPurchaseOrders(poData.filter(po => po.kioskId === user.id));
-    setKioskData(kioskDetails || null);
   }, [user]);
 
   useEffect(() => {
@@ -607,7 +621,7 @@ export default function KioskPage() {
           <SalesTab sweets={sweets} onDataChange={fetchData}/>
         </TabsContent>
          <TabsContent value="clock-in-out">
-          <TimeClockTab kioskData={kioskData} onUpdate={fetchData} />
+          <TimeClockTab kioskData={kioskData} />
         </TabsContent>
         <TabsContent value="inventory">
           <InventoryTab sweets={sweets}/>
@@ -622,3 +636,5 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    

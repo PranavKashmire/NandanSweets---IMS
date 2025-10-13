@@ -36,11 +36,6 @@ let mockUsers: User[] = [
     { id: 'owner-1', name: 'Shop Owner', email: 'owner@nandan.com', role: 'owner'},
 ];
 
-let kioskData: Kiosk[] = [
-    { id: 'kiosk-1', name: 'Kiosk Alpha', location: 'Mall 1', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
-    { id: 'kiosk-2', name: 'Kiosk Beta', location: 'High Street', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
-];
-
 // Simulate realtime updates
 const listeners: (() => void)[] = [];
 const notifyListeners = () => listeners.forEach(l => l());
@@ -63,31 +58,6 @@ export const dataApi = {
   },
   getPurchaseOrders: async (): Promise<PurchaseOrder[]> => {
     return Promise.resolve(JSON.parse(JSON.stringify(purchaseOrders)));
-  },
-  getKiosks: async (): Promise<User[]> => {
-    return Promise.resolve(JSON.parse(JSON.stringify(mockUsers.filter(u => u.role === 'kiosk'))));
-  },
-  getKioskData: async (kioskId: string): Promise<Kiosk | undefined> => {
-      const data = kioskData.find(k => k.id === kioskId);
-      return Promise.resolve(data ? JSON.parse(JSON.stringify(data)) : undefined);
-  },
-  getAllKioskData: async (): Promise<Kiosk[]> => {
-      return Promise.resolve(JSON.parse(JSON.stringify(kioskData)));
-  },
-  updateKioskTimings: async (kioskId: string, type: 'open' | 'close', time: string, photoUrl: string): Promise<Kiosk | undefined> => {
-    const kiosk = kioskData.find(k => k.id === kioskId);
-    if (kiosk) {
-        if (type === 'open') {
-            kiosk.openingTime = time;
-            kiosk.openingPhoto = photoUrl;
-        } else {
-            kiosk.closingTime = time;
-            kiosk.closingPhoto = photoUrl;
-        }
-        notifyListeners();
-        return Promise.resolve(JSON.parse(JSON.stringify(kiosk)));
-    }
-    return Promise.resolve(undefined);
   },
   addSale: async (sale: Omit<Sale, 'id' | 'timestamp'>): Promise<Sale> => {
     const newSale: Sale = {
@@ -175,3 +145,5 @@ export const dataApi = {
     return Promise.resolve(undefined);
   }
 };
+
+    
