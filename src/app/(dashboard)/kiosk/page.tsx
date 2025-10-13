@@ -416,8 +416,10 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
             
             const kioskDocRef = doc(firestore, 'kiosks', user.id);
             
-            const timeKey = `${cameraType}ingTime`;
-            const photoKey = `${cameraType}ingPhoto`;
+            const isOpening = cameraType === 'open';
+            const timeKey = isOpening ? 'openingTime' : 'closingTime';
+            const photoKey = isOpening ? 'openingPhoto' : 'closingPhoto';
+
             const updatePayload = {
                 [timeKey]: currentTime,
                 [photoKey]: photoUrl,
