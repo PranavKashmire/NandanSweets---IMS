@@ -531,7 +531,6 @@ export default function KioskPage() {
     return doc(firestore, 'kiosks', user.id);
   }, [firestore, user]);
   
-  // Create a separate state for kiosk data to allow force refresh
   const [kioskData, setKioskData] = useState<Kiosk | null>(null);
   const { data: initialKioskData, isLoading: isKioskDataLoading } = useDoc<Kiosk>(kioskDocRef);
 
@@ -541,17 +540,14 @@ export default function KioskPage() {
     }
   }, [initialKioskData]);
 
-
   const forceRefreshKioskData = useCallback(async () => {
     if (kioskDocRef) {
-      // Re-fetch the document manually to get latest data after an update
       const latestDocSnap = await getDoc(kioskDocRef);
       if (latestDocSnap.exists()) {
         setKioskData(latestDocSnap.data() as Kiosk);
       }
     }
   }, [kioskDocRef]);
-
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -568,10 +564,11 @@ export default function KioskPage() {
   useEffect(() => {
     if (user) {
         fetchData();
+        forceRefreshKioskData();
         const unsubscribe = dataApi.subscribe(fetchData);
         return () => unsubscribe();
     }
-  }, [fetchData, user]);
+  }, [fetchData, user, forceRefreshKioskData]);
   
   const todayStats = useMemo(() => {
     const today = new Date().toDateString();
