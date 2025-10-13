@@ -55,11 +55,12 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { dataApi } from '@/lib/data';
 import type { Sweet, CartItem, Sale, PurchaseOrder, Kiosk } from '@/lib/types';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
+import { useAuth } from '@/hooks/use-auth';
+
 
 const statusIcons = {
   requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
@@ -400,7 +401,7 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
         }
     }, [isCameraOpen, toast]);
 
-    const handleCapture = async () => {
+    const handleCapture = () => {
         if (!videoRef.current || !canvasRef.current || !user || !cameraType || !firestore) return;
         
         const video = videoRef.current;
@@ -418,15 +419,24 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
                 [`${cameraType}ingTime`]: currentTime,
                 [`${cameraType}ingPhoto`]: photoUrl,
             };
-
-            await updateDoc(kioskDocRef, updatePayload);
-
-            toast({
-                title: `Clocked ${cameraType === 'open' ? 'In' : 'Out'}`,
-                description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
-            });
-            setCameraOpen(false);
-            onDataChange();
+            
+            updateDoc(kioskDocRef, updatePayload)
+              .then(() => {
+                toast({
+                    title: `Clocked ${cameraType === 'open' ? 'In' : 'Out'}`,
+                    description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
+                });
+                setCameraOpen(false);
+                onDataChange();
+              })
+              .catch(async (serverError) => {
+                const permissionError = new FirestorePermissionError({
+                  path: kioskDocRef.path,
+                  operation: 'update',
+                  requestResourceData: updatePayload,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+              });
         }
     };
 
@@ -517,18 +527,43 @@ export default function KioskPage() {
     if (!firestore || !user) return null;
     return doc(firestore, 'kiosks', user.id);
   }, [firestore, user]);
-  const { data: kioskData, isLoading: isKioskDataLoading } = useDoc<Kiosk>(kioskDocRef);
+  
+  // Create a separate state for kiosk data to allow force refresh
+  const [kioskData, setKioskData] = useState<Kiosk | null>(null);
+  const { data: initialKioskData, isLoading: isKioskDataLoading } = useDoc<Kiosk>(kioskDocRef);
+
+  useEffect(() => {
+    if(initialKioskData) {
+      setKioskData(initialKioskData);
+    }
+  }, [initialKioskData]);
+
+
+  const forceRefreshKioskData = useCallback(async () => {
+    if (kioskDocRef) {
+      // Re-fetch the document manually to get latest data after an update
+      const latestDoc = await dataApi.getKiosk(kioskDocRef.id);
+      if (latestDoc) {
+        setKioskData(latestDoc);
+      }
+    }
+  }, [kioskDocRef]);
+
 
   const fetchData = useCallback(async () => {
     if (!user) return;
-    const [sweetsData, salesData, poData] = await Promise.all([
+    const [sweetsData, salesData, poData, kioskDetails] = await Promise.all([
       dataApi.getSweets(),
       dataApi.getSales(),
       dataApi.getPurchaseOrders(),
+      dataApi.getKiosk(user.id),
     ]);
     setSweets(sweetsData);
     setSales(salesData.filter(s => s.kioskId === user.id));
     setPurchaseOrders(poData.filter(po => po.kioskId === user.id));
+    if (kioskDetails) {
+        setKioskData(kioskDetails);
+    }
   }, [user]);
 
   useEffect(() => {
@@ -626,7 +661,7 @@ export default function KioskPage() {
           <SalesTab sweets={sweets} onDataChange={fetchData}/>
         </TabsContent>
          <TabsContent value="clock-in-out">
-          <TimeClockTab kioskData={kioskData} onDataChange={fetchData} />
+          <TimeClockTab kioskData={kioskData} onDataChange={forceRefreshKioskData} />
         </TabsContent>
         <TabsContent value="inventory">
           <InventoryTab sweets={sweets}/>
@@ -641,5 +676,3 @@ export default function KioskPage() {
     </div>
   );
 }
-
-    

@@ -36,6 +36,11 @@ let mockUsers: User[] = [
     { id: 'owner-1', name: 'Shop Owner', email: 'owner@nandan.com', role: 'owner'},
 ];
 
+let kiosks: Kiosk[] = [
+    { id: 'kiosk-1', name: 'Kiosk Alpha', location: 'Downtown', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
+    { id: 'kiosk-2', name: 'Kiosk Beta', location: 'Uptown', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
+]
+
 // Simulate realtime updates
 const listeners: (() => void)[] = [];
 const notifyListeners = () => listeners.forEach(l => l());
@@ -58,6 +63,12 @@ export const dataApi = {
   },
   getPurchaseOrders: async (): Promise<PurchaseOrder[]> => {
     return Promise.resolve(JSON.parse(JSON.stringify(purchaseOrders)));
+  },
+  getKiosks: async (): Promise<Kiosk[]> => {
+    return Promise.resolve(JSON.parse(JSON.stringify(kiosks)));
+  },
+  getKiosk: async (id: string): Promise<Kiosk | undefined> => {
+    return Promise.resolve(JSON.parse(JSON.stringify(kiosks.find(k => k.id === id))));
   },
   addSale: async (sale: Omit<Sale, 'id' | 'timestamp'>): Promise<Sale> => {
     const newSale: Sale = {
@@ -143,7 +154,20 @@ export const dataApi = {
         return Promise.resolve(sweets[index]);
     }
     return Promise.resolve(undefined);
-  }
+  },
+   updateKioskTime: async (id: string, type: 'open' | 'close', time: string, photoUrl: string): Promise<Kiosk | undefined> => {
+    const kiosk = kiosks.find(k => k.id === id);
+    if(kiosk) {
+        if(type === 'open') {
+            kiosk.openingTime = time;
+            kiosk.openingPhoto = photoUrl;
+        } else {
+            kiosk.closingTime = time;
+            kiosk.closingPhoto = photoUrl;
+        }
+        notifyListeners();
+        return Promise.resolve(kiosk);
+    }
+    return Promise.resolve(undefined);
+   }
 };
-
-    

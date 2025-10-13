@@ -50,12 +50,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(isFirebaseUserLoading || isProfileLoading);
     if (!isFirebaseUserLoading && !isProfileLoading) {
       if (firebaseUser && userProfile) {
+        // If kiosk user is created for the first time, create a kiosk doc
+        if (userProfile.role === 'kiosk') {
+          const kioskDocRef = doc(firestore, 'kiosks', firebaseUser.uid);
+          getDoc(kioskDocRef).then(kioskDoc => {
+            if(!kioskDoc.exists()) {
+              setDoc(kioskDocRef, { 
+                id: firebaseUser.uid,
+                name: userProfile.name,
+                location: 'Default Location',
+                openingTime: null,
+                closingTime: null,
+                openingPhoto: null,
+                closingPhoto: null,
+              });
+            }
+          })
+        }
         setAppUser(userProfile);
       } else {
         setAppUser(null);
       }
     }
-  }, [isFirebaseUserLoading, isProfileLoading, firebaseUser, userProfile]);
+  }, [isFirebaseUserLoading, isProfileLoading, firebaseUser, userProfile, firestore]);
 
   const signup = async (name: string, email: string, password: string, role: UserRole) => {
     if (!auth || !firestore) throw new Error("Firebase not initialized");
