@@ -58,7 +58,7 @@ import type { Sweet, CartItem, Sale, PurchaseOrder, Kiosk } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { useDoc, useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 
 
@@ -415,9 +415,12 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
             const currentTime = new Date().toISOString();
             
             const kioskDocRef = doc(firestore, 'kiosks', user.id);
+            
+            const timeKey = `${cameraType}ingTime`;
+            const photoKey = `${cameraType}ingPhoto`;
             const updatePayload = {
-                [`${cameraType}ingTime`]: currentTime,
-                [`${cameraType}ingPhoto`]: photoUrl,
+                [timeKey]: currentTime,
+                [photoKey]: photoUrl,
             };
             
             updateDoc(kioskDocRef, updatePayload)
@@ -542,9 +545,9 @@ export default function KioskPage() {
   const forceRefreshKioskData = useCallback(async () => {
     if (kioskDocRef) {
       // Re-fetch the document manually to get latest data after an update
-      const latestDoc = await dataApi.getKiosk(kioskDocRef.id);
-      if (latestDoc) {
-        setKioskData(latestDoc);
+      const latestDocSnap = await getDoc(kioskDocRef);
+      if (latestDocSnap.exists()) {
+        setKioskData(latestDocSnap.data() as Kiosk);
       }
     }
   }, [kioskDocRef]);
@@ -552,18 +555,14 @@ export default function KioskPage() {
 
   const fetchData = useCallback(async () => {
     if (!user) return;
-    const [sweetsData, salesData, poData, kioskDetails] = await Promise.all([
+    const [sweetsData, salesData, poData] = await Promise.all([
       dataApi.getSweets(),
       dataApi.getSales(),
       dataApi.getPurchaseOrders(),
-      dataApi.getKiosk(user.id),
     ]);
     setSweets(sweetsData);
     setSales(salesData.filter(s => s.kioskId === user.id));
     setPurchaseOrders(poData.filter(po => po.kioskId === user.id));
-    if (kioskDetails) {
-        setKioskData(kioskDetails);
-    }
   }, [user]);
 
   useEffect(() => {
