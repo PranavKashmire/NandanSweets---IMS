@@ -58,8 +58,8 @@ import type { Sweet, CartItem, Sale, PurchaseOrder, Kiosk } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 const statusIcons = {
   requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
@@ -360,7 +360,7 @@ function RecentSalesTab({ sales }: { sales: Sale[] }) {
     )
 }
 
-function TimeClockTab({ kioskData }: { kioskData: Kiosk | null }) {
+function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; onDataChange: () => void; }) {
     const { user } = useAuth();
     const { toast } = useToast();
     const firestore = useFirestore();
@@ -426,6 +426,7 @@ function TimeClockTab({ kioskData }: { kioskData: Kiosk | null }) {
                 description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
             });
             setCameraOpen(false);
+            onDataChange();
         }
     };
 
@@ -516,7 +517,7 @@ export default function KioskPage() {
     if (!firestore || !user) return null;
     return doc(firestore, 'kiosks', user.id);
   }, [firestore, user]);
-  const { data: kioskData } = useDoc<Kiosk>(kioskDocRef);
+  const { data: kioskData, isLoading: isKioskDataLoading } = useDoc<Kiosk>(kioskDocRef);
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -550,8 +551,12 @@ export default function KioskPage() {
     }
   }, [sales, sweets]);
 
-  if (!user) {
-    return null; // Or a loading spinner
+  if (!user || isKioskDataLoading) {
+    return (
+        <div className="flex h-screen items-center justify-center">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+    );
   }
 
   return (
@@ -621,7 +626,7 @@ export default function KioskPage() {
           <SalesTab sweets={sweets} onDataChange={fetchData}/>
         </TabsContent>
          <TabsContent value="clock-in-out">
-          <TimeClockTab kioskData={kioskData} />
+          <TimeClockTab kioskData={kioskData} onDataChange={fetchData} />
         </TabsContent>
         <TabsContent value="inventory">
           <InventoryTab sweets={sweets}/>
