@@ -20,6 +20,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { dataApi } from '@/lib/data';
+import { format } from 'date-fns';
 
 const navItems = {
   kiosk: [
@@ -105,7 +106,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="flex h-14 items-center gap-2 border-b px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold">
               <Icons.logo className="h-8 w-8 text-primary" />
-              <span className="text-sidebar-foreground">Nandan&apos;s Suite</span>
+              <span className="text-sidebar-foreground">Nandan's Suite</span>
             </Link>
           </div>
           <div className="flex-1 overflow-auto py-2">
@@ -126,7 +127,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                <div className="flex h-14 items-center gap-2 border-b px-6">
                 <Link href="/" className="flex items-center gap-2 font-semibold">
                   <Icons.logo className="h-8 w-8" />
-                  <span className="text-sidebar-foreground">Nandan&apos;s Suite</span>
+                  <span className="text-sidebar-foreground">Nandan's Suite</span>
                 </Link>
               </div>
               <div className="flex-1 overflow-auto py-2">
@@ -135,7 +136,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </SheetContent>
           </Sheet>
           <div className="w-full flex-1">
-             {/* Can add a search bar here if needed */}
+             <h1 className="font-semibold text-lg">Today&apos;s Dashboard ({format(new Date(), 'PPP')})</h1>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
