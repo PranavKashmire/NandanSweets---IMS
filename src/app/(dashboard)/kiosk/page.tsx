@@ -86,7 +86,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
         }
       }
       if (sweet.quantity > 0) {
-        return [...prevCart, { ...sweet, orderQuantity: 1 }];
+        return [...prevCart, { ...prevCart, ...sweet, orderQuantity: 1 }];
       } else {
         toast({ variant: "destructive", title: "Out of stock", description: `${sweet.name} is currently unavailable.` });
         return prevCart;
@@ -487,7 +487,7 @@ function TimeClockTab({ kioskData, onUpdate }: { kioskData: Kiosk | null, onUpda
                         <canvas ref={canvasRef} className="hidden" />
                     </div>
                     <DialogFooter>
-                        <Button onClick={handleCapture} disabled={!hasCameraPermission}>Capture and Submit</Button>
+                        <Button onClick={handleCapture} disabled={hasCameraPermission === false}>Capture and Submit</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -622,3 +622,5 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    
