@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -205,7 +206,7 @@ export default function FactoryDashboard() {
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Factory Manager Dashboard</h1>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
@@ -258,7 +259,7 @@ export default function FactoryDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
         <Card className="lg:col-span-4">
           <CardHeader>
             <CardTitle>Incoming Purchase Orders</CardTitle>
@@ -337,7 +338,7 @@ export default function FactoryDashboard() {
                 <DialogTrigger asChild>
                     <Button size="sm" className="gap-1">
                         <PlusCircle className="h-3.5 w-3.5" />
-                        Add New
+                        <span className="sr-only sm:not-sr-only">Add New</span>
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -394,7 +395,7 @@ export default function FactoryDashboard() {
         </Card>
       </div>
 
-       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+       <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
         <Card className="lg:col-span-4">
             <CardHeader>
               <CardTitle>Combined Inventory Insights</CardTitle>
@@ -529,7 +530,7 @@ export default function FactoryDashboard() {
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setEditOrderDialogOpen(false)}>Cancel</Button>
                     <Button onClick={handleSaveOrder}>Save Changes</Button>
-                </DialogFooter>
+                </DialogFooter>_
             </DialogContent>
         </Dialog>
     </div>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -163,7 +164,7 @@ export default function OwnerDashboard() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold font-headline">Shop Owner Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
@@ -206,7 +207,7 @@ export default function OwnerDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-7">
         <Card className="lg:col-span-4">
             <CardHeader>
                 <CardTitle>Weekly Revenue</CardTitle>
@@ -246,7 +247,7 @@ export default function OwnerDashboard() {
           </CardContent>
         </Card>
       </div>
-       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+       <div className="grid gap-6 grid-cols-1 lg:grid-cols-7">
          <Card className="lg:col-span-4">
             <CardHeader>
               <CardTitle>Combined Inventory Insights</CardTitle>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
@@ -148,7 +149,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
           <CardHeader>
             <CardTitle>Sweets Menu</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {sweets.map((sweet) => (
               <Card key={sweet.id} className="overflow-hidden">
                 <Image
@@ -180,7 +181,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
       </div>
 
       <div>
-        <Card className="sticky top-20">
+        <Card className="sticky top-4 lg:top-20">
           <CardHeader>
             <CardTitle>Current Order</CardTitle>
             <CardDescription>Items added to the cart.</CardDescription>
@@ -595,7 +596,7 @@ export default function KioskPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Kiosk Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Today&apos;s Revenue</CardTitle>
@@ -648,8 +649,8 @@ export default function KioskPage() {
       </div>
 
       <Tabs defaultValue="sales">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="sales"><ShoppingCart className="h-4 w-4 mr-2"/>Sales System</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+          <TabsTrigger value="sales"><ShoppingCart className="h-4 w-4 mr-2"/>Sales</TabsTrigger>
           <TabsTrigger value="clock-in-out"><Clock className="h-4 w-4 mr-2"/>Clock In/Out</TabsTrigger>
           <TabsTrigger value="inventory"><Package className="h-4 w-4 mr-2"/>Inventory</TabsTrigger>
           <TabsTrigger value="orders"><Truck className="h-4 w-4 mr-2"/>Deliveries</TabsTrigger>
@@ -674,3 +675,5 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    
