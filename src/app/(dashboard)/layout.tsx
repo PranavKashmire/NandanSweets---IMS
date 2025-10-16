@@ -28,7 +28,6 @@ const navItems = {
   ],
   factory: [
     { href: '/factory', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '/factory/analytics', icon: History, label: 'Past Analytics' },
   ],
   owner: [
     { href: '/owner', icon: LayoutDashboard, label: 'Overview' },
