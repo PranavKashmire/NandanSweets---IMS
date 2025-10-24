@@ -143,8 +143,8 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <div className="lg:col-span-2">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="md:col-span-1 lg:col-span-2">
         <Card>
           <CardHeader>
             <CardTitle>Sweets Menu</CardTitle>
@@ -181,12 +181,12 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
       </div>
 
       <div>
-        <Card className="sticky top-4 lg:top-20">
+        <Card className="sticky top-4">
           <CardHeader>
             <CardTitle>Current Order</CardTitle>
             <CardDescription>Items added to the cart.</CardDescription>
           </CardHeader>
-          <CardContent className="max-h-80 overflow-y-auto">
+          <CardContent className="max-h-96 md:max-h-80 overflow-y-auto">
             {cart.length === 0 ? (
               <div className="text-center text-muted-foreground py-8">
                 <ShoppingCart className="mx-auto h-12 w-12" />
@@ -596,7 +596,7 @@ export default function KioskPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Kiosk Dashboard</h1>
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Today&apos;s Revenue</CardTitle>
@@ -608,7 +608,7 @@ export default function KioskPage() {
         </Card>
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Orders Completed Today</CardTitle>
+                <CardTitle className="text-sm font-medium">Orders Completed</CardTitle>
                 <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -648,8 +648,8 @@ export default function KioskPage() {
         </Card>
       </div>
 
-      <Tabs defaultValue="sales">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5">
+      <Tabs defaultValue="sales" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
           <TabsTrigger value="sales"><ShoppingCart className="h-4 w-4 mr-2"/>Sales</TabsTrigger>
           <TabsTrigger value="clock-in-out"><Clock className="h-4 w-4 mr-2"/>Clock In/Out</TabsTrigger>
           <TabsTrigger value="inventory"><Package className="h-4 w-4 mr-2"/>Inventory</TabsTrigger>
