@@ -5,7 +5,7 @@ const initialSweets: Sweet[] = PlaceHolderImages.map((img) => ({
   id: img.id,
   name: img.name,
   price: img.price,
-  quantity: Math.floor(Math.random() * 50) + 20,
+  quantity: 0,
   imageUrl: img.imageUrl,
   imageHint: img.imageHint,
 }));
