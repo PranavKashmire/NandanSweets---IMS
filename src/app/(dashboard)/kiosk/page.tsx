@@ -143,7 +143,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <Card>
           <CardHeader>
@@ -180,7 +180,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
         </Card>
       </div>
 
-      <div className="md:sticky md:top-4">
+      <div className="lg:sticky lg:top-4">
         <Card>
           <CardHeader>
             <CardTitle>Current Order</CardTitle>
@@ -602,7 +602,7 @@ export default function KioskPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Kiosk Dashboard</h1>
-      <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Today&apos;s Revenue</CardTitle>
@@ -630,9 +630,9 @@ export default function KioskPage() {
                 <div className="text-2xl font-bold">{todayStats.lowStockItems}</div>
             </CardContent>
         </Card>
-        <Card className="col-span-2 md:col-span-3 lg:col-span-2">
-           <div className="grid grid-cols-2">
-             <div className="p-4">
+        <Card className="col-span-2 md:col-span-1">
+           <div className="grid grid-cols-2 h-full">
+             <div className="p-4 flex flex-col justify-center">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                     <CardTitle className="text-sm font-medium">Opening Time</CardTitle>
                     <Timer className="h-4 w-4 text-muted-foreground" />
@@ -643,7 +643,7 @@ export default function KioskPage() {
                     </div>
                 </CardContent>
             </div>
-            <div className="p-4 border-l">
+            <div className="p-4 border-l flex flex-col justify-center">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
                     <CardTitle className="text-sm font-medium">Closing Time</CardTitle>
                     <TimerOff className="h-4 w-4 text-muted-foreground" />
@@ -659,7 +659,7 @@ export default function KioskPage() {
       </div>
 
       <Tabs defaultValue="sales" className="w-full">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto pb-2">
           <TabsList className="inline-grid w-full sm:w-auto grid-cols-2 sm:grid-cols-5 h-auto sm:h-10">
             <TabsTrigger value="sales" className="h-10"><ShoppingCart className="h-4 w-4 mr-2"/>Sales</TabsTrigger>
             <TabsTrigger value="clock-in-out" className="h-10"><Clock className="h-4 w-4 mr-2"/>Clock In/Out</TabsTrigger>
