@@ -671,7 +671,9 @@ export default function KioskPage() {
                 </CardHeader>
                 <CardContent className="p-0 pt-2">
                     <div className="text-2xl font-bold">
-                        {showClosingTime ? format(new Date(kioskData!.closingTime!), 'p') : 'N/A'}
+                        {showClosingTime 
+                            ? format(new Date(kioskData!.closingTime!), 'p') 
+                            : showOpeningTime ? 'Not Closed' : 'N/A'}
                     </div>
                 </CardContent>
             </div>
@@ -708,5 +710,7 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    
 
     
