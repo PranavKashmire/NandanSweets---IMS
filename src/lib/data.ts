@@ -30,15 +30,15 @@ let purchaseOrders: PurchaseOrder[] = [
 ];
 
 let mockUsers: User[] = [
-    { id: 'kiosk-1', name: 'Kiosk Alpha', email: 'kiosk1@nandan.com', role: 'kiosk'},
-    { id: 'kiosk-2', name: 'Kiosk Beta', email: 'kiosk2@nandan.com', role: 'kiosk'},
+    { id: 'kiosk-1', name: 'aditya 2', email: 'kiosk1@nandan.com', role: 'kiosk'},
+    { id: 'kiosk-2', name: 'Pranav K', email: 'kiosk2@nandan.com', role: 'kiosk'},
     { id: 'factory-1', name: 'Factory Manager', email: 'factory@nandan.com', role: 'factory'},
     { id: 'owner-1', name: 'Shop Owner', email: 'owner@nandan.com', role: 'owner'},
 ];
 
 let kiosks: Kiosk[] = [
-    { id: 'kiosk-1', name: 'Kiosk Alpha', location: 'Downtown', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
-    { id: 'kiosk-2', name: 'Kiosk Beta', location: 'Uptown', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
+    { id: 'kiosk-1', name: 'aditya 2', location: 'Downtown', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
+    { id: 'kiosk-2', name: 'Pranav K', location: 'Uptown', openingTime: null, closingTime: null, openingPhoto: null, closingPhoto: null },
 ]
 
 // Simulate realtime updates

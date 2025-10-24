@@ -55,9 +55,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           const kioskDocRef = doc(firestore, 'kiosks', firebaseUser.uid);
           getDoc(kioskDocRef).then(kioskDoc => {
             if(!kioskDoc.exists()) {
+              const name = userProfile.id === 'kiosk-1' ? 'aditya 2' : userProfile.id === 'kiosk-2' ? 'Pranav K' : userProfile.name;
               setDoc(kioskDocRef, { 
                 id: firebaseUser.uid,
-                name: userProfile.name,
+                name: name,
                 location: 'Default Location',
                 openingTime: null,
                 closingTime: null,
