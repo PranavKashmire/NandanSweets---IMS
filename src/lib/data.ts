@@ -1,10 +1,10 @@
 import type { Sweet, Sale, PurchaseOrder, User, Kiosk } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
-const initialSweets: Sweet[] = PlaceHolderImages.map((img, index) => ({
+const initialSweets: Sweet[] = PlaceHolderImages.map((img) => ({
   id: img.id,
-  name: img.id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-  price: Math.floor(Math.random() * 100) + 50,
+  name: img.name,
+  price: img.price,
   quantity: Math.floor(Math.random() * 50) + 20,
   imageUrl: img.imageUrl,
   imageHint: img.imageHint,
@@ -16,14 +16,14 @@ let purchaseOrders: PurchaseOrder[] = [
     {
         id: `po-1`,
         kioskId: "kiosk-1",
-        items: [{sweetId: "gulab-jamun", quantity: 20, name: "Gulab Jamun"}],
+        items: [{sweetId: "pani-puri", quantity: 20, name: "Pani Puri"}],
         status: "requested",
         timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
     },
     {
         id: `po-2`,
         kioskId: "kiosk-2",
-        items: [{sweetId: "jalebi", quantity: 30, name: "Jalebi"}, {sweetId: "rasgulla", quantity: 25, name: "Rasgulla"}],
+        items: [{sweetId: "bhel-puri-j", quantity: 30, name: "Bhel Puri (J)"}, {sweetId: "ragda-pattice", quantity: 25, name: "Ragda Pattice"}],
         status: "preparing",
         timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     }

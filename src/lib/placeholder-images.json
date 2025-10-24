@@ -1,52 +1,188 @@
 {
   "placeholderImages": [
     {
-      "id": "gulab-jamun",
-      "description": "Soft, spongy balls made of milk solids, deep-fried and soaked in sugar syrup.",
-      "imageUrl": "https://picsum.photos/seed/gulab-jamun/400/300",
-      "imageHint": "indian sweet"
+      "id": "pani-puri",
+      "name": "Pani Puri",
+      "description": "Crispy shells filled with potatoes, chickpeas, and tangy tamarind water.",
+      "imageUrl": "https://images.unsplash.com/photo-1599033183537-54ff77f58f75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzdHJlZXQlMjBmb29kfGVufDB8fHx8MTc2MTIyMTM5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "street food",
+      "price": 40
     },
     {
-      "id": "jalebi",
-      "description": "Crispy, chewy, spiral-shaped sweets made by deep-frying a flour batter, then soaking in sugar syrup.",
-      "imageUrl": "https://picsum.photos/seed/jalebi/400/300",
-      "imageHint": "indian sweet"
+      "id": "shev-puri-j",
+      "name": "Shev Puri (J)",
+      "description": "Flat puris topped with potatoes, onions, chutneys, and a generous amount of sev.",
+      "imageUrl": "https://images.unsplash.com/photo-1760263051331-0e4d3dafc9ff?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaGFhdCUyMHNuYWNrfGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chaat snack",
+      "price": 60
     },
     {
-      "id": "rasgulla",
-      "description": "Spongy, white balls of chenna (Indian cottage cheese) cooked in light sugar syrup.",
-      "imageUrl": "https://picsum.photos/seed/rasgulla/400/300",
-      "imageHint": "bengali sweet"
+      "id": "bhel-puri-j",
+      "name": "Bhel Puri (J)",
+      "description": "Puffed rice mixed with onions, potatoes, chutneys, and spices.",
+      "imageUrl": "https://images.unsplash.com/photo-1505216980056-a7b7b1c6e000?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwdWZmZWQlMjByaWNlfGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "puffed rice",
+      "price": 50
     },
     {
-      "id": "ladoo",
-      "description": "Sphere-shaped sweets made from flour, fat, and sugar. Variations include besan, motichoor, and coconut.",
-      "imageUrl": "https://picsum.photos/seed/ladoo/400/300",
-      "imageHint": "indian sweet"
+      "id": "dry-masala-puri",
+      "name": "Dry Masala Puri",
+      "description": "Crushed puris mixed with dry masala, onions, and chutneys.",
+      "imageUrl": "https://images.unsplash.com/photo-1621378581112-ed027ecfb6b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzcGljeSUyMHNuYWNrfGVufDB8fHx8MTc2MTI5NjA0OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spicy snack",
+      "price": 40
     },
     {
-      "id": "barfi",
-      "description": "A dense milk-based sweet, often flavored with fruits, nuts, or spices like cardamom.",
-      "imageUrl": "https://picsum.photos/seed/barfi/400/300",
-      "imageHint": "milk sweet"
+      "id": "ragda-pattice",
+      "name": "Ragda Pattice",
+      "description": "Potato patties served with a white pea curry and various chutneys.",
+      "imageUrl": "https://images.unsplash.com/photo-1708989175846-db13f1bed353?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwb3RhdG8lMjBwYXR0eXxlbnwwfHx8fDE3NjEyOTYwNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "potato patty",
+      "price": 60
     },
     {
-      "id": "kaju-katli",
-      "description": "A diamond-shaped sweet made from cashew nuts, sugar, and ghee.",
-      "imageUrl": "https://picsum.photos/seed/kaju-katli/400/300",
-      "imageHint": "cashew sweet"
+      "id": "ragda-samosa",
+      "name": "Ragda Samosa",
+      "description": "Samosas crushed and topped with white pea curry, chutneys, and onions.",
+      "imageUrl": "https://images.unsplash.com/photo-1642517788054-57d0bc2d2e26?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2Ftb3NhJTIwY3Vycnl8ZW58MHx8fHwxNzYxMjk2MDQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "samosa curry",
+      "price": 50
     },
     {
-      "id": "rasmalai",
-      "description": "Soft chenna discs soaked in clotted cream (malai) flavored with cardamom and saffron.",
-      "imageUrl": "https://picsum.photos/seed/rasmalai/400/300",
-      "imageHint": "milk dessert"
+      "id": "samosa-chaat",
+      "name": "Samosa Chaat",
+      "description": "Samosas crushed and mixed with yogurt, chutneys, and spices.",
+      "imageUrl": "https://images.unsplash.com/photo-1589301773859-bb024d3ad558?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzYW1vc2ElMjBzbmFja3xlbnwwfHx8fDE3NjEyOTYwNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "samosa snack",
+      "price": 50
     },
     {
-      "id": "mysore-pak",
-      "description": "A rich, buttery sweet made from gram flour, ghee, and sugar, originating from Mysore.",
-      "imageUrl": "https://picsum.photos/seed/mysore-pak/400/300",
-      "imageHint": "ghee sweet"
+      "id": "dahi-shev-puri-j",
+      "name": "Dahi Shev Puri (J)",
+      "description": "Puris filled with potatoes, yogurt, chutneys, and topped with sev.",
+      "imageUrl": "https://images.unsplash.com/photo-1709620044505-d7dc01c665d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx5b2d1cnQlMjBjaGFhdHxlbnwwfHx8fDE3NjEyOTYwNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yogurt chaat",
+      "price": 70
+    },
+    {
+      "id": "dahi-aloo-chaat",
+      "name": "Dahi Aloo Chaat",
+      "description": "Fried potato pieces mixed with yogurt, chutneys, and spices.",
+      "imageUrl": "https://images.unsplash.com/photo-1709620061649-b352f63ea4cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwb3RhdG8lMjB5b2d1cnR8ZW58MHx8fHwxNzYxMjk2MDQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "potato yogurt",
+      "price": 50
+    },
+    {
+      "id": "dahi-bhel-puri-j",
+      "name": "Dahi Bhel Puri (J)",
+      "description": "Puffed rice mixed with yogurt, onions, potatoes, and chutneys.",
+      "imageUrl": "https://images.unsplash.com/photo-1686998424326-8d9dad7aac94?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx5b2d1cnQlMjBiaGVsfGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "yogurt bhel",
+      "price": 70
+    },
+    {
+      "id": "tokri-chaat",
+      "name": "Tokri Chaat",
+      "description": "A crispy potato basket filled with various chaat ingredients.",
+      "imageUrl": "https://images.unsplash.com/photo-1712385242892-29a6c064316c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjaGFhdCUyMGJhc2tldHxlbnwwfHx8fDE3NjEyOTYwNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chaat basket",
+      "price": 80
+    },
+    {
+      "id": "basket-chaat",
+      "name": "Basket Chaat",
+      "description": "A larger, edible basket filled with a variety of chaat items.",
+      "imageUrl": "https://picsum.photos/seed/basket-chaat/400/300",
+      "imageHint": "large chaat",
+      "price": 80
+    },
+    {
+      "id": "papdi-chaat",
+      "name": "Papdi Chaat",
+      "description": "Crispy papdis topped with potatoes, chickpeas, yogurt, and chutneys.",
+      "imageUrl": "https://images.unsplash.com/photo-1696574727184-a8cdb758d3bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3YWZlciUyMGNoYWF0fGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wafer chaat",
+      "price": 70
+    },
+    {
+      "id": "cheese-bhel-j",
+      "name": "Cheese Bhel (J)",
+      "description": "Bhel puri topped with a generous amount of cheese.",
+      "imageUrl": "https://images.unsplash.com/photo-1588798571170-5e9df66a6c1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjaGVlc3klMjBiaGVsfGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheesy bhel",
+      "price": 100
+    },
+    {
+      "id": "cheese-shev-puri-j",
+      "name": "Cheese Shev Puri (J)",
+      "description": "Shev puri with an added layer of melted cheese.",
+      "imageUrl": "https://images.unsplash.com/photo-1677476325501-6871a4b8ea00?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjaGVlc3klMjBzZXZwdXJpfGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheesy sevpuri",
+      "price": 100
+    },
+    {
+      "id": "dahi-wada-j",
+      "name": "Dahi Wada (J)",
+      "description": "Soft lentil dumplings soaked in creamy yogurt.",
+      "imageUrl": "https://images.unsplash.com/photo-1680993032090-1ef7ea9b51e5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsZW50aWwlMjB5b2d1cnR8ZW58MHx8fHwxNzYxMjk2MDQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lentil yogurt",
+      "price": 70
+    },
+    {
+      "id": "veg-sandwich",
+      "name": "Veg Sandwich",
+      "description": "A classic vegetable sandwich with cucumber, tomato, and onion.",
+      "imageUrl": "https://images.unsplash.com/photo-1581339742938-f197c2b238d1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx2ZWdldGFibGUlMjBzYW5kd2ljaHxlbnwwfHx8fDE3NjEyOTYwNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vegetable sandwich",
+      "price": 50
+    },
+    {
+      "id": "veg-cheese-sandwich",
+      "name": "Veg Cheese Sandwich",
+      "description": "A vegetable sandwich with a slice of cheese.",
+      "imageUrl": "https://images.unsplash.com/photo-1634598603851-1c2987de821f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjaGVlc2UlMjBzYW5kd2ljaHxlbnwwfHx8fDE3NjEyOTYwNDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cheese sandwich",
+      "price": 70
+    },
+    {
+      "id": "veg-cheese-grill-sandwich",
+      "name": "Veg Cheese Grill Sandwich",
+      "description": "A grilled vegetable and cheese sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1608949621253-4eedba1d6b95?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxncmlsbGVkJTIwY2hlZXNlfGVufDB8fHx8MTc2MTE5ODYzNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grilled cheese",
+      "price": 100
+    },
+    {
+      "id": "veg-grill-sandwich",
+      "name": "Veg Grill Sandwich",
+      "description": "A simple grilled vegetable sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1475090169767-40ed8d18f67d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxncmlsbGVkJTIwc2FuZHdpY2h8ZW58MHx8fHwxNzYxMjE2NTc3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grilled sandwich",
+      "price": 70
+    },
+    {
+      "id": "chocolate-sandwich",
+      "name": "Chocolate Sandwich",
+      "description": "A sweet sandwich filled with chocolate spread.",
+      "imageUrl": "https://images.unsplash.com/photo-1701884781061-89a74719f2b2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzd2VldCUyMHNhbmR3aWNofGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sweet sandwich",
+      "price": 80
+    },
+    {
+      "id": "chocolate-cheese-sandwich",
+      "name": "Chocolate Cheese Sandwich",
+      "description": "A unique combination of chocolate and cheese in a sandwich.",
+      "imageUrl": "https://images.unsplash.com/photo-1626628571329-2c1f98332840?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjaG9jb2xhdGUlMjBjaGVlc2V8ZW58MHx8fHwxNzYxMjk2MDQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate cheese",
+      "price": 100
+    },
+    {
+      "id": "cheese-chilly-toast",
+      "name": "Cheese Chilly Toast",
+      "description": "Toast topped with cheese and green chillies, baked until golden.",
+      "imageUrl": "https://images.unsplash.com/photo-1505491589101-5c7976eeb482?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzcGljeSUyMHRvYXN0fGVufDB8fHx8MTc2MTI5NjA0OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spicy toast",
+      "price": 90
     }
   ]
 }
