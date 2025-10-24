@@ -395,6 +395,7 @@ export default function FactoryDashboard() {
                   <TableHead>Sweet</TableHead>
                   <TableHead>Stock</TableHead>
                   <TableHead>Price</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead>Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -408,6 +409,11 @@ export default function FactoryDashboard() {
                     <TableCell>{sweet.quantity}</TableCell>
                     <TableCell>₹{sweet.price}</TableCell>
                     <TableCell>
+                      <Badge variant={sweet.quantity > 50 ? "secondary" : sweet.quantity > 10 ? 'default' : 'destructive'}>
+                        {sweet.quantity > 100 ? "Overstocked" : sweet.quantity > 10 ? "Healthy" : "Low Stock"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
                       <Button variant="outline" size="sm" onClick={() => handleEditSweet(sweet)}>Edit</Button>
                     </TableCell>
                   </TableRow>
@@ -418,37 +424,8 @@ export default function FactoryDashboard() {
         </Card>
       </div>
 
-       <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
-            <CardHeader>
-              <CardTitle>Combined Inventory Insights</CardTitle>
-            </CardHeader>
-            <CardContent className="max-h-[300px] overflow-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Sweet</TableHead>
-                    <TableHead className="text-right">Total Stock</TableHead>
-                    <TableHead className="text-right">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sweets.map((sweet) => (
-                    <TableRow key={sweet.id}>
-                      <TableCell>{sweet.name}</TableCell>
-                      <TableCell className="text-right">{sweet.quantity}</TableCell>
-                      <TableCell className="text-right">
-                        <Badge variant={sweet.quantity > 50 ? "secondary" : sweet.quantity > 10 ? 'default' : 'destructive'}>
-                          {sweet.quantity > 100 ? "Overstocked" : sweet.quantity > 10 ? "Healthy" : "Low Stock"}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        <Card className="lg:col-span-3">
+       <div className="grid gap-4 grid-cols-1">
+        <Card>
           <CardHeader>
             <CardTitle>Todays reports</CardTitle>
             <CardDescription>Performance and timing for each kiosk.</CardDescription>
