@@ -34,6 +34,16 @@ import {
   DialogTrigger,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
   PlusCircle,
@@ -393,6 +403,9 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
+    const [isConfirmCloseOpen, setConfirmCloseOpen] = useState(false);
+    const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
+
     useEffect(() => {
         if (isCameraOpen) {
             const getCameraPermission = async () => {
@@ -423,48 +436,68 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
         }
     }, [isCameraOpen, toast]);
 
+    const handleTimeUpdate = (photoUrl: string, type: 'open' | 'close') => {
+        if (!user || !firestore) return;
+        
+        const currentTime = new Date().toISOString();
+        const kioskDocRef = doc(firestore, 'kiosks', user.id);
+        
+        const isOpening = type === 'open';
+        const timeKey = isOpening ? 'openingTime' : 'closingTime';
+        const photoKey = isOpening ? 'openingPhoto' : 'closingPhoto';
+
+        const updatePayload = {
+            [timeKey]: currentTime,
+            [photoKey]: photoUrl,
+        };
+        
+        updateDoc(kioskDocRef, updatePayload)
+          .then(() => {
+            toast({
+                title: `Clocked ${type === 'open' ? 'In' : 'Out'}`,
+                description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
+            });
+            setCameraOpen(false);
+            onDataChange();
+          })
+          .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+              path: kioskDocRef.path,
+              operation: 'update',
+              requestResourceData: updatePayload,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+          });
+    };
+
     const handleCapture = () => {
-        if (!videoRef.current || !canvasRef.current || !user || !cameraType || !firestore) return;
+        if (!videoRef.current || !canvasRef.current || !cameraType) return;
         
         const video = videoRef.current;
         const canvas = canvasRef.current;
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         const context = canvas.getContext('2d');
+
         if (context) {
             context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
             const photoUrl = canvas.toDataURL('image/jpeg');
-            const currentTime = new Date().toISOString();
             
-            const kioskDocRef = doc(firestore, 'kiosks', user.id);
-            
-            const isOpening = cameraType === 'open';
-            const timeKey = isOpening ? 'openingTime' : 'closingTime';
-            const photoKey = isOpening ? 'openingPhoto' : 'closingPhoto';
-
-            const updatePayload = {
-                [timeKey]: currentTime,
-                [photoKey]: photoUrl,
-            };
-            
-            updateDoc(kioskDocRef, updatePayload)
-              .then(() => {
-                toast({
-                    title: `Clocked ${cameraType === 'open' ? 'In' : 'Out'}`,
-                    description: `Time recorded at ${format(new Date(currentTime), 'pp')}`,
-                });
-                setCameraOpen(false);
-                onDataChange();
-              })
-              .catch(async (serverError) => {
-                const permissionError = new FirestorePermissionError({
-                  path: kioskDocRef.path,
-                  operation: 'update',
-                  requestResourceData: updatePayload,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-              });
+            if (cameraType === 'open') {
+                handleTimeUpdate(photoUrl, 'open');
+            } else {
+                setCapturedPhoto(photoUrl);
+                setConfirmCloseOpen(true);
+            }
         }
+    };
+    
+    const confirmCloseShop = () => {
+        if (capturedPhoto) {
+            handleTimeUpdate(capturedPhoto, 'close');
+        }
+        setConfirmCloseOpen(false);
+        setCapturedPhoto(null);
     };
 
     const openCamera = (type: 'open' | 'close') => {
@@ -541,6 +574,21 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+             <AlertDialog open={isConfirmCloseOpen} onOpenChange={setConfirmCloseOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Confirm Shop close</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Are you sure you want to clock out for the day? This action cannot be undone.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setCapturedPhoto(null)}>No</AlertDialogCancel>
+                    <AlertDialogAction onClick={confirmCloseShop}>Yes</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </>
     );
 }
@@ -710,6 +758,8 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    
 
     
 
