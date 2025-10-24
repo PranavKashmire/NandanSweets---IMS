@@ -34,6 +34,17 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -154,6 +165,14 @@ export default function FactoryDashboard() {
         toast({ variant: 'destructive', title: 'Error', description: 'Please fill all fields correctly.'})
     }
   }
+
+  const handleDeleteSweet = async () => {
+    if (selectedSweet) {
+      await dataApi.deleteSweet(selectedSweet.id);
+      toast({ title: 'Success', description: `${selectedSweet.name} has been deleted.` });
+      setEditDialogOpen(false);
+    }
+  };
 
   const handleEditOrder = (order: PurchaseOrder) => {
     setSelectedOrder(JSON.parse(JSON.stringify(order))); // Deep copy to avoid direct state mutation
@@ -491,7 +510,27 @@ export default function FactoryDashboard() {
                 </div>
             )}
             <DialogFooter>
-                <Button onClick={handleSaveSweet}>Save Changes</Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" className="mr-auto">Delete Item</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will permanently delete the
+                      sweet and remove its data from your inventory.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteSweet}>
+                      Continue
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+              <Button onClick={handleSaveSweet}>Save Changes</Button>
             </DialogFooter>
         </DialogContent>
        </Dialog>

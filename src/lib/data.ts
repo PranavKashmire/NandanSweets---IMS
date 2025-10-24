@@ -144,6 +144,11 @@ export const dataApi = {
     }
     return Promise.resolve(undefined);
   },
+  deleteSweet: async (sweetId: string): Promise<void> => {
+    sweets = sweets.filter(s => s.id !== sweetId);
+    notifyListeners();
+    return Promise.resolve();
+  },
    updateKioskTime: async (id: string, type: 'open' | 'close', time: string, photoUrl: string): Promise<Kiosk | undefined> => {
     const kiosk = kiosks.find(k => k.id === id);
     if(kiosk) {
