@@ -116,7 +116,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
             const newQuantity = item.orderQuantity + amount;
             const stock = sweets.find(s => s.id === sweetId)?.quantity ?? 0;
             if (newQuantity > stock) {
-                toast({ variant: "destructive", title: "Out of stock", description: `Only ${stock} units available.`});
+                // This toast was causing the error. It's better handled in addToCart.
                 return { ...item, orderQuantity: stock };
             }
             return { ...item, orderQuantity: newQuantity };
