@@ -144,7 +144,7 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      <div className="md:col-span-1 lg:col-span-2">
+      <div className="lg:col-span-2">
         <Card>
           <CardHeader>
             <CardTitle>Sweets Menu</CardTitle>
@@ -180,13 +180,13 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
         </Card>
       </div>
 
-      <div>
-        <Card className="sticky top-4">
+      <div className="md:sticky md:top-4">
+        <Card>
           <CardHeader>
             <CardTitle>Current Order</CardTitle>
             <CardDescription>Items added to the cart.</CardDescription>
           </CardHeader>
-          <CardContent className="max-h-96 md:max-h-80 overflow-y-auto">
+          <CardContent className="max-h-[50vh] overflow-y-auto">
             {cart.length === 0 ? (
               <div className="text-center text-muted-foreground py-8">
                 <ShoppingCart className="mx-auto h-12 w-12" />
@@ -251,31 +251,33 @@ function InventoryTab({ sweets }: { sweets: Sweet[] }) {
                 <CardDescription>Current stock of all sweets.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Sweet</TableHead>
-                            <TableHead className="text-right">Quantity</TableHead>
-                            <TableHead className="text-right">Status</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {sweets.map(sweet => (
-                            <TableRow key={sweet.id}>
-                                <TableCell className="font-medium flex items-center gap-2">
-                                     <Image src={sweet.imageUrl} alt={sweet.name} width={40} height={30} className="rounded-md" data-ai-hint={sweet.imageHint}/>
-                                     {sweet.name}
-                                </TableCell>
-                                <TableCell className="text-right">{sweet.quantity}</TableCell>
-                                <TableCell className="text-right">
-                                     <Badge variant={sweet.quantity > 10 ? "secondary" : "destructive"}>
-                                        {sweet.quantity > 10 ? 'In Stock' : 'Low Stock'}
-                                     </Badge>
-                                </TableCell>
+                <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Sweet</TableHead>
+                                <TableHead className="text-right">Quantity</TableHead>
+                                <TableHead className="text-right">Status</TableHead>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody>
+                            {sweets.map(sweet => (
+                                <TableRow key={sweet.id}>
+                                    <TableCell className="font-medium flex items-center gap-2 whitespace-nowrap">
+                                        <Image src={sweet.imageUrl} alt={sweet.name} width={40} height={30} className="rounded-md" data-ai-hint={sweet.imageHint}/>
+                                        {sweet.name}
+                                    </TableCell>
+                                    <TableCell className="text-right">{sweet.quantity}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Badge variant={sweet.quantity > 10 ? "secondary" : "destructive"}>
+                                            {sweet.quantity > 10 ? 'In Stock' : 'Low Stock'}
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
 
                 {lowStockItems.length > 0 && (
                     <div className="mt-6">
@@ -299,31 +301,33 @@ function OrdersTab({ purchaseOrders }: { purchaseOrders: PurchaseOrder[] }) {
                 <CardDescription>Track your orders from the factory.</CardDescription>
             </CardHeader>
             <CardContent>
-                 <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Order ID</TableHead>
-                            <TableHead>Items</TableHead>
-                            <TableHead>Status</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {purchaseOrders.map(order => (
-                            <TableRow key={order.id}>
-                                <TableCell className="font-mono text-xs">{order.id}</TableCell>
-                                <TableCell>{order.items.map(i => `${i.name} (x${i.quantity})`).join(', ')}</TableCell>
-                                <TableCell>
-                                     <Badge variant={order.status === 'delivered' ? 'default' : 'secondary'} className="capitalize">
-                                        <div className="flex items-center gap-2">
-                                            {statusIcons[order.status]}
-                                            {order.status.replace('_', ' ')}
-                                        </div>
-                                     </Badge>
-                                </TableCell>
+                 <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Order ID</TableHead>
+                                <TableHead>Items</TableHead>
+                                <TableHead>Status</TableHead>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody>
+                            {purchaseOrders.map(order => (
+                                <TableRow key={order.id}>
+                                    <TableCell className="font-mono text-xs">{order.id}</TableCell>
+                                    <TableCell className="whitespace-nowrap">{order.items.map(i => `${i.name} (x${i.quantity})`).join(', ')}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={order.status === 'delivered' ? 'default' : 'secondary'} className="capitalize">
+                                            <div className="flex items-center gap-2">
+                                                {statusIcons[order.status]}
+                                                {order.status.replace('_', ' ')}
+                                            </div>
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
             </CardContent>
         </Card>
     );
@@ -337,26 +341,28 @@ function RecentSalesTab({ sales }: { sales: Sale[] }) {
                 <CardDescription>History of your last few sales.</CardDescription>
             </CardHeader>
             <CardContent>
-                 <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Order ID</TableHead>
-                            <TableHead>Items</TableHead>
-                            <TableHead>Total</TableHead>
-                            <TableHead>Date</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {sales.slice(0, 10).map(sale => (
-                            <TableRow key={sale.id}>
-                                <TableCell className="font-mono text-xs">{sale.id}</TableCell>
-                                <TableCell>{sale.items.length} items</TableCell>
-                                <TableCell>₹{sale.totalPrice}</TableCell>
-                                <TableCell>{format(new Date(sale.timestamp), "PPp")}</TableCell>
+                 <div className="overflow-x-auto">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Order ID</TableHead>
+                                <TableHead>Items</TableHead>
+                                <TableHead>Total</TableHead>
+                                <TableHead>Date</TableHead>
                             </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody>
+                            {sales.slice(0, 10).map(sale => (
+                                <TableRow key={sale.id}>
+                                    <TableCell className="font-mono text-xs">{sale.id}</TableCell>
+                                    <TableCell>{sale.items.length} items</TableCell>
+                                    <TableCell>₹{sale.totalPrice}</TableCell>
+                                    <TableCell className="whitespace-nowrap">{format(new Date(sale.timestamp), "PPp")}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                 </div>
             </CardContent>
         </Card>
     )
@@ -596,7 +602,7 @@ export default function KioskPage() {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold font-headline">Kiosk Dashboard</h1>
-      <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Today&apos;s Revenue</CardTitle>
@@ -624,38 +630,44 @@ export default function KioskPage() {
                 <div className="text-2xl font-bold">{todayStats.lowStockItems}</div>
             </CardContent>
         </Card>
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Opening Time</CardTitle>
-                <Timer className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold">
-                    {kioskData?.openingTime ? format(new Date(kioskData.openingTime), 'p') : 'N/A'}
-                </div>
-            </CardContent>
-        </Card>
-        <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Closing Time</CardTitle>
-                <TimerOff className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold">
-                    {kioskData?.closingTime ? format(new Date(kioskData.closingTime), 'p') : 'N/A'}
-                </div>
-            </CardContent>
+        <Card className="col-span-2 md:col-span-3 lg:col-span-2">
+           <div className="grid grid-cols-2">
+             <div className="p-4">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                    <CardTitle className="text-sm font-medium">Opening Time</CardTitle>
+                    <Timer className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent className="p-0 pt-2">
+                    <div className="text-2xl font-bold">
+                        {kioskData?.openingTime ? format(new Date(kioskData.openingTime), 'p') : 'N/A'}
+                    </div>
+                </CardContent>
+            </div>
+            <div className="p-4 border-l">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
+                    <CardTitle className="text-sm font-medium">Closing Time</CardTitle>
+                    <TimerOff className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent className="p-0 pt-2">
+                    <div className="text-2xl font-bold">
+                        {kioskData?.closingTime ? format(new Date(kioskData.closingTime), 'p') : 'N/A'}
+                    </div>
+                </CardContent>
+            </div>
+           </div>
         </Card>
       </div>
 
       <Tabs defaultValue="sales" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
-          <TabsTrigger value="sales"><ShoppingCart className="h-4 w-4 mr-2"/>Sales</TabsTrigger>
-          <TabsTrigger value="clock-in-out"><Clock className="h-4 w-4 mr-2"/>Clock In/Out</TabsTrigger>
-          <TabsTrigger value="inventory"><Package className="h-4 w-4 mr-2"/>Inventory</TabsTrigger>
-          <TabsTrigger value="orders"><Truck className="h-4 w-4 mr-2"/>Deliveries</TabsTrigger>
-          <TabsTrigger value="recent-sales"><History className="h-4 w-4 mr-2"/>Recent Sales</TabsTrigger>
-        </TabsList>
+        <div className="overflow-x-auto">
+          <TabsList className="inline-grid w-full sm:w-auto grid-cols-2 sm:grid-cols-5 h-auto sm:h-10">
+            <TabsTrigger value="sales" className="h-10"><ShoppingCart className="h-4 w-4 mr-2"/>Sales</TabsTrigger>
+            <TabsTrigger value="clock-in-out" className="h-10"><Clock className="h-4 w-4 mr-2"/>Clock In/Out</TabsTrigger>
+            <TabsTrigger value="inventory" className="h-10"><Package className="h-4 w-4 mr-2"/>Inventory</TabsTrigger>
+            <TabsTrigger value="orders" className="h-10"><Truck className="h-4 w-4 mr-2"/>Deliveries</TabsTrigger>
+            <TabsTrigger value="recent-sales" className="h-10"><History className="h-4 w-4 mr-2"/>Recent Sales</TabsTrigger>
+          </TabsList>
+        </div>
         <TabsContent value="sales">
           <SalesTab sweets={sweets} onDataChange={fetchData}/>
         </TabsContent>
