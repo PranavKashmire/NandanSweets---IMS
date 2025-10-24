@@ -670,7 +670,7 @@ export default function KioskPage() {
                     <TimerOff className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent className="p-0 pt-2">
-                    <div className="text-2xl font-bold">
+                    <div className="text-lg font-bold">
                         {showClosingTime 
                             ? format(new Date(kioskData!.closingTime!), 'p') 
                             : showOpeningTime ? 'Not Closed' : 'N/A'}
@@ -710,6 +710,8 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    
 
     
 
