@@ -57,7 +57,7 @@ import { Separator } from '@/components/ui/separator';
 import { dataApi } from '@/lib/data';
 import type { Sweet, CartItem, Sale, PurchaseOrder, Kiosk } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
+import { format, isToday } from 'date-fns';
 import { useDoc, useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
@@ -472,6 +472,9 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
         setCameraOpen(true);
     };
 
+    const showOpeningTime = kioskData?.openingTime && isToday(new Date(kioskData.openingTime));
+    const showClosingTime = kioskData?.closingTime && isToday(new Date(kioskData.closingTime));
+
     return (
         <>
             <div className="grid gap-6 md:grid-cols-2">
@@ -481,13 +484,13 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
                         <CardDescription>Clock in by taking a picture of the shop front.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {kioskData?.openingTime ? (
+                        {showOpeningTime ? (
                             <div className="space-y-4">
-                                <p className="text-2xl font-bold">{format(new Date(kioskData.openingTime), 'pp')}</p>
+                                <p className="text-2xl font-bold">{format(new Date(kioskData.openingTime!), 'pp')}</p>
                                 {kioskData.openingPhoto && <Image src={kioskData.openingPhoto} alt="Shop opening" width={400} height={300} className="rounded-md border aspect-video object-cover" />}
                             </div>
                         ) : (
-                           <p className="text-muted-foreground">Not clocked in yet.</p>
+                           <p className="text-muted-foreground">Not clocked in yet today.</p>
                         )}
                     </CardContent>
                     <CardFooter>
@@ -500,13 +503,13 @@ function TimeClockTab({ kioskData, onDataChange }: { kioskData: Kiosk | null; on
                         <CardDescription>Clock out by taking a picture of the closed shop.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        {kioskData?.closingTime ? (
+                        {showClosingTime ? (
                             <div className="space-y-4">
-                                <p className="text-2xl font-bold">{format(new Date(kioskData.closingTime), 'pp')}</p>
+                                <p className="text-2xl font-bold">{format(new Date(kioskData.closingTime!), 'pp')}</p>
                                 {kioskData.closingPhoto && <Image src={kioskData.closingPhoto} alt="Shop closing" width={400} height={300} className="rounded-md border aspect-video object-cover" />}
                             </div>
                         ) : (
-                             <p className="text-muted-foreground">Not clocked out yet.</p>
+                             <p className="text-muted-foreground">Not clocked out yet today.</p>
                         )}
                     </CardContent>
                      <CardFooter>
@@ -605,6 +608,9 @@ export default function KioskPage() {
         lowStockItems: lowStockCount,
     }
   }, [sales, sweets]);
+  
+  const showOpeningTime = kioskData?.openingTime && isToday(new Date(kioskData.openingTime));
+  const showClosingTime = kioskData?.closingTime && isToday(new Date(kioskData.closingTime));
 
   if (!user || isKioskDataLoading) {
     return (
@@ -654,7 +660,7 @@ export default function KioskPage() {
                 </CardHeader>
                 <CardContent className="p-0 pt-2">
                     <div className="text-2xl font-bold">
-                        {kioskData?.openingTime ? format(new Date(kioskData.openingTime), 'p') : 'N/A'}
+                        {showOpeningTime ? format(new Date(kioskData!.openingTime!), 'p') : 'N/A'}
                     </div>
                 </CardContent>
             </div>
@@ -665,7 +671,7 @@ export default function KioskPage() {
                 </CardHeader>
                 <CardContent className="p-0 pt-2">
                     <div className="text-2xl font-bold">
-                        {kioskData?.closingTime ? format(new Date(kioskData.closingTime), 'p') : 'N/A'}
+                        {showClosingTime ? format(new Date(kioskData!.closingTime!), 'p') : 'N/A'}
                     </div>
                 </CardContent>
             </div>
@@ -702,3 +708,5 @@ export default function KioskPage() {
     </div>
   );
 }
+
+    
