@@ -42,7 +42,7 @@ export default function FactoryAnalyticsPage() {
 
     return kiosks.map(kiosk => {
       const kioskSalesOnDate = sales.filter(sale => 
-        sale.kioskId === kiosk.id && isSameDay(new Date(sale.timestamp), date)
+        sale.kioskId === kiosk.id && sale.timestamp && isSameDay(new Date(sale.timestamp), date)
       );
 
       const totalRevenue = kioskSalesOnDate.reduce((sum, sale) => sum + sale.totalPrice, 0);
@@ -84,8 +84,10 @@ export default function FactoryAnalyticsPage() {
                       !date && "text-muted-foreground"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP") : <span>Pick a date</span>}
+                    <CalendarIcon className="mr-2 h-4 w-4 flex-shrink-0" />
+                    <span className="truncate">
+                      {date ? format(date, "PPP") : <span>Pick a date</span>}
+                    </span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -110,50 +112,52 @@ export default function FactoryAnalyticsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Kiosk Name</TableHead>
-                    <TableHead>Total Revenue</TableHead>
-                    <TableHead>Opening Time</TableHead>
-                    <TableHead>Closing Time</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {dailyReport.length > 0 ? dailyReport.map((report) => (
-                    <TableRow key={report.id}>
-                      <TableCell className="font-medium">{report.name}</TableCell>
-                      <TableCell>₹{report.totalRevenue.toLocaleString()}</TableCell>
-                      <TableCell>
-                        {report.openingTime ? (
-                           <div className="flex items-center gap-2">
-                             <Timer className="h-4 w-4 text-green-500" />
-                             {report.openingTime}
-                           </div>
-                        ) : (
-                          'Not Opened'
-                        )}
-                      </TableCell>
-                       <TableCell>
-                        {report.closingTime ? (
-                           <div className="flex items-center gap-2">
-                             <TimerOff className="h-4 w-4 text-red-500" />
-                            {report.closingTime}
-                           </div>
-                        ) : (
-                          report.openingTime ? 'Not Closed' : 'Not Opened'
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  )) : (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-muted-foreground">
-                        No data available for this date.
-                      </TableCell>
+                      <TableHead>Kiosk Name</TableHead>
+                      <TableHead>Total Revenue</TableHead>
+                      <TableHead>Opening Time</TableHead>
+                      <TableHead>Closing Time</TableHead>
                     </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {dailyReport.length > 0 ? dailyReport.map((report) => (
+                      <TableRow key={report.id}>
+                        <TableCell className="font-medium">{report.name}</TableCell>
+                        <TableCell>₹{report.totalRevenue.toLocaleString()}</TableCell>
+                        <TableCell>
+                          {report.openingTime ? (
+                            <div className="flex items-center gap-2">
+                              <Timer className="h-4 w-4 text-green-500" />
+                              {report.openingTime}
+                            </div>
+                          ) : (
+                            'Not Opened'
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {report.closingTime ? (
+                            <div className="flex items-center gap-2">
+                              <TimerOff className="h-4 w-4 text-red-500" />
+                              {report.closingTime}
+                            </div>
+                          ) : (
+                            report.openingTime ? 'Not Closed' : 'Not Opened'
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center text-muted-foreground">
+                          No data available for this date.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         </div>
