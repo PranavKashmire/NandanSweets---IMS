@@ -64,9 +64,9 @@ import { dataApi } from '@/lib/data';
 import type { Sweet, PurchaseOrder, Sale, User, Kiosk } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { format, formatDistanceToNow } from 'date-fns';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { format, formatDistanceToNow, isToday } from 'date-fns';
+import { useCollection, useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { collection, doc, updateDoc } from 'firebase/firestore';
 
 const statusIcons = {
   requested: <ClipboardList className="h-4 w-4 text-muted-foreground" />,
@@ -111,11 +111,24 @@ export default function FactoryDashboard() {
   }, []);
 
   const handleUpdateStatus = async (orderId: string, status: PurchaseOrder['status']) => {
-    await dataApi.updatePurchaseOrderStatus(orderId, status);
-    toast({
-      title: 'Order Status Updated',
-      description: `Order ${orderId} marked as ${status}.`,
-    });
+    if (!firestore) return;
+    const orderDocRef = doc(firestore, 'purchaseOrders', orderId);
+    const payload = { status };
+    updateDoc(orderDocRef, payload)
+      .then(() => {
+        toast({
+          title: 'Order Status Updated',
+          description: `Order ${orderId} marked as ${status}.`,
+        });
+      })
+      .catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+          path: orderDocRef.path,
+          operation: 'update',
+          requestResourceData: payload,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const handleEditSweet = (sweet: Sweet) => {
@@ -207,6 +220,10 @@ export default function FactoryDashboard() {
     return kiosk ? kiosk.name : kioskId;
   };
 
+  const todaysPurchaseOrders = useMemo(() => {
+    return purchaseOrders.filter(order => isToday(new Date(order.timestamp)));
+  }, [purchaseOrders]);
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -265,12 +282,12 @@ export default function FactoryDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
+      <div className="grid gap-4 grid-cols-1">
+        <Card>
           <CardHeader>
-            <CardTitle>Incoming Purchase Orders</CardTitle>
+            <CardTitle>Incoming Purchase Orders for Today</CardTitle>
             <CardDescription>
-              Review and manage purchase orders from kiosks.
+              Review and manage purchase orders from kiosks for the current day.
             </CardDescription>
           </CardHeader>
           <CardContent className="max-h-[400px] overflow-auto">
@@ -287,7 +304,7 @@ export default function FactoryDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {purchaseOrders.map((order) => (
+                {todaysPurchaseOrders.map((order) => (
                   <TableRow key={order.id}>
                     <TableCell className="font-medium">{getKioskName(order.kioskId)}</TableCell>
                     <TableCell>
@@ -334,7 +351,7 @@ export default function FactoryDashboard() {
           </CardContent>
         </Card>
         
-        <Card className="lg:col-span-3">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Inventory & Stock Control</CardTitle>
@@ -536,11 +553,9 @@ export default function FactoryDashboard() {
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setEditOrderDialogOpen(false)}>Cancel</Button>
                     <Button onClick={handleSaveOrder}>Save Changes</Button>
-                </DialogFooter>_
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     </div>
   );
 }
-
-    

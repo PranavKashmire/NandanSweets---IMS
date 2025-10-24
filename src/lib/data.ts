@@ -12,22 +12,7 @@ const initialSweets: Sweet[] = PlaceHolderImages.map((img) => ({
 
 let sweets: Sweet[] = [...initialSweets];
 let sales: Sale[] = [];
-let purchaseOrders: PurchaseOrder[] = [
-    {
-        id: `po-1`,
-        kioskId: "kiosk-1",
-        items: [{sweetId: "pani-puri", quantity: 20, name: "Pani Puri"}],
-        status: "requested",
-        timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
-    },
-    {
-        id: `po-2`,
-        kioskId: "kiosk-2",
-        items: [{sweetId: "bhel-puri-j", quantity: 30, name: "Bhel Puri (J)"}, {sweetId: "ragda-pattice", quantity: 25, name: "Ragda Pattice"}],
-        status: "preparing",
-        timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-    }
-];
+let purchaseOrders: PurchaseOrder[] = [];
 
 let mockUsers: User[] = [
     { id: 'kiosk-1', name: 'aditya 2', email: 'kiosk1@nandan.com', role: 'kiosk'},
