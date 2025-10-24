@@ -149,33 +149,48 @@ function SalesTab({ sweets, onDataChange }: { sweets: Sweet[], onDataChange: () 
           <CardHeader>
             <CardTitle>Sweets Menu</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {sweets.map((sweet) => (
-              <Card key={sweet.id} className="overflow-hidden">
-                <Image
-                  src={sweet.imageUrl}
-                  alt={sweet.name}
-                  width={400}
-                  height={300}
-                  className="w-full h-32 object-cover"
-                  data-ai-hint={sweet.imageHint}
-                />
-                <CardHeader>
-                  <CardTitle className="text-lg">{sweet.name}</CardTitle>
-                  <CardDescription>
-                    <Badge variant={sweet.quantity > 10 ? 'default' : 'destructive'} className="my-1">
-                      {sweet.quantity > 0 ? `${sweet.quantity} in stock` : 'Out of stock'}
-                    </Badge>
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter className="flex justify-between items-center">
-                  <span className="font-bold text-lg">₹{sweet.price}</span>
-                  <Button size="sm" onClick={() => addToCart(sweet)} disabled={sweet.quantity === 0}>
-                    <PlusCircle className="h-4 w-4 mr-2" /> Add
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Item Name</TableHead>
+                  <TableHead className="text-center">In Stock</TableHead>
+                  <TableHead className="text-right">Add Item</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sweets.map((sweet) => (
+                  <TableRow key={sweet.id}>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-3">
+                        <Image
+                          src={sweet.imageUrl}
+                          alt={sweet.name}
+                          width={64}
+                          height={48}
+                          className="rounded-md object-cover"
+                          data-ai-hint={sweet.imageHint}
+                        />
+                        <div>
+                          <p className="font-semibold">{sweet.name}</p>
+                          <p className="text-sm text-muted-foreground">₹{sweet.price}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge variant={sweet.quantity > 10 ? 'default' : 'destructive'}>
+                        {sweet.quantity > 0 ? `${sweet.quantity}` : 'Out'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button size="sm" onClick={() => addToCart(sweet)} disabled={sweet.quantity === 0}>
+                        <PlusCircle className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>
