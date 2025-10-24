@@ -201,6 +201,12 @@ export default function FactoryDashboard() {
     return revenues;
   }, [sales]);
 
+  const getKioskName = (kioskId: string) => {
+    if (!kiosks) return kioskId;
+    const kiosk = kiosks.find(k => k.id === kioskId);
+    return kiosk ? kiosk.name : kioskId;
+  };
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -271,7 +277,7 @@ export default function FactoryDashboard() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Kiosk ID</TableHead>
+                  <TableHead>Kiosk Name</TableHead>
                   <TableHead>Items</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Time</TableHead>
@@ -283,7 +289,7 @@ export default function FactoryDashboard() {
               <TableBody>
                 {purchaseOrders.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="font-medium">{order.kioskId}</TableCell>
+                    <TableCell className="font-medium">{getKioskName(order.kioskId)}</TableCell>
                     <TableCell>
                       {order.items.map((item) => (
                         <div key={item.sweetId}>
