@@ -52,8 +52,8 @@ function LoginForm() {
     const form = useForm<z.infer<typeof LoginSchema>>({
         resolver: zodResolver(LoginSchema),
         defaultValues: {
-            email: 'owner@nandan.com',
-            password: 'password',
+            email: '',
+            password: '',
         },
     });
 
@@ -86,7 +86,7 @@ function LoginForm() {
                         <FormItem>
                             <FormLabel>Email</FormLabel>
                             <FormControl>
-                                <Input placeholder="name@example.com" {...field} />
+                                <Input placeholder="Enter Email-Id" {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
@@ -226,7 +226,7 @@ export default function AuthPage() {
         <div className="flex flex-col space-y-2 text-center">
             <Icons.logo className="h-16 w-16 mx-auto" />
             <h1 className="text-2xl font-semibold tracking-tight">
-                Welcome to Nandan&apos;s Sweet Suite
+                Welcome to Nandan's Sweet Suite
             </h1>
             <p className="text-sm text-muted-foreground">
                 Enter your credentials to access your account
