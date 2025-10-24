@@ -433,7 +433,7 @@ export default function FactoryDashboard() {
           </Card>
         <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Kiosk Reports</CardTitle>
+            <CardTitle>Todays reports</CardTitle>
             <CardDescription>Performance and timing for each kiosk.</CardDescription>
           </CardHeader>
           <CardContent className="max-h-[300px] overflow-auto">
