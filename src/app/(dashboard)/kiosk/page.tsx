@@ -630,7 +630,7 @@ export default function KioskPage() {
                 <div className="text-2xl font-bold">{todayStats.lowStockItems}</div>
             </CardContent>
         </Card>
-        <Card className="col-span-2 md:col-span-1">
+        <Card>
            <div className="grid grid-cols-2 h-full">
              <div className="p-4 flex flex-col justify-center">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-0">
@@ -687,5 +687,3 @@ export default function KioskPage() {
     </div>
   );
 }
-
-    
